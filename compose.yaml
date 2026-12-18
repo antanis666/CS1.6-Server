@@ -1,6 +1,7 @@
 services:
   panel:
     build: .
+    image: cs16-pbu-panel:local
     network_mode: host
     user: "${CS_UID:-1000}:${CS_GID:-1000}"
     init: true
@@ -12,7 +13,6 @@ services:
     volumes:
       - ./server:/app/server
       - ./public-state:/app/public-state
-      - ./downloads/maps:/app/downloads/maps:ro
       - ./backups:/app/backups
       - ./.run:/app/.run
     healthcheck:
@@ -20,11 +20,12 @@ services:
       interval: 30s
       timeout: 6s
   fastdl:
-    image: nginx:alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.fastdl
+    image: cs16-pbu-fastdl:local
     profiles: [fastdl]
-    ports: ["127.0.0.1:8080:80"]
-    volumes:
-      - ./fastdl:/usr/share/nginx/html:ro
+    ports: ["${FASTDL_BIND:-127.0.0.1}:8080:80"]
   public:
     build:
       context: .

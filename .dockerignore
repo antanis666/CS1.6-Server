@@ -15,3 +15,9 @@
 !settings.py
 !management.py
 !admin.js
+!downloads/
+downloads/**
+!downloads/maps/
+!downloads/maps/*.bsp
+!downloads/maps/fy_pool_day.res
+!downloads/maps/sprayer.wav

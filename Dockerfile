@@ -5,6 +5,8 @@ RUN dpkg --add-architecture i386 && apt-get update && apt-get install -y --no-in
 WORKDIR /app
 COPY cs install.sh install-aqs.sh panel.py management.py settings.py performance.py leaderboard.py live.* index.html ui.js admin.js style.css ./
 COPY config/ config/
+COPY downloads/maps/ downloads/maps/
+RUN sha256sum -c config/maps.sha256
 ENV HOME=/tmp
 USER 1000:1000
 CMD ["./cs","web"]

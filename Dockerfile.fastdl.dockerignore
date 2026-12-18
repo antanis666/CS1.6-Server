@@ -1,0 +1,6 @@
+**
+!Dockerfile.fastdl
+!server/cstrike/maps/*.bsp
+!server/cstrike/maps/fy_pool_day.res
+!server/cstrike/sound/ambience/sprayer.wav
+!server/cstrike/sound/AQS/*.wav

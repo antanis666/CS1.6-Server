@@ -27,8 +27,8 @@ netuščią `server/`. Antrasis įdiegia [Advanced Quake Sounds](https://github.
 jo konfigūraciją ir WAV failus. Prieš viešą paleidimą peržiūrėk „ReUnion“
 autentifikavimo nustatymus ir aktyvų `server/cstrike/server.cfg`.
 
-**Papildomi failai.** Standartiniam žemėlapiui, pvz., de_dust2, papildomo
-rinkinio nereikia. Visoms rotacijoms nukopijuok turimą `downloads/maps/`
+**Papildomi failai.** Prieš paleisdama net standartinį žemėlapį panelė
+vykdo `./cs check`, todėl reikia viso rinkinio. Nukopijuok turimą `downloads/maps/`
 katalogą į tą pačią vietą naujame projekte. Reikalingi failai išvardyti
 [manifesto faile](config/maps.sha256). Tada vykdyk
 
@@ -79,19 +79,46 @@ Buzzkill ir Pool Day garsas iš CS1.6GameZip, AWP India bei Dust2 2x2 iš CS16-P
 YaPB naujiems žemėlapiams dar neturi grafų. Įjungta automatinė analizė ir
 išsaugojimas. Pirmą kartą užkrovus patikrink botų judėjimą ir žurnalą.
 
-## Papildomas Docker paleidimas Linux sistemoje
+## Docker diegimas „Linux“ sistemoje
 
-Vietoje vietinio `./cs web` paleisk `docker compose up --build panel`.
-Naudojamas host tinklas ir jau įdiegtas server/ katalogas. Vartotojas pagal
-nutylėjimą 1000:1000, kitai paskyrai nustatyk CS_UID ir CS_GID. Prieš paleidimą
-turi egzistuoti rašomi .run ir backups katalogai. Sveikatos patikra tikrina web sąsają.
+Reikia „Docker Engine“, „Compose“, Python 3, jau įdiegto `server/`,
+`downloads/maps/` ir `downloads/CS16-PBU.zip`. Vien „git clone“ neužtenka.
 
-FastDL vietiniam bandymui naudok `./cs fastdl` ir
-`docker compose --profile fastdl up -d fastdl`. Failo adresas šiame kompiuteryje
-http://127.0.0.1:8080/cstrike/maps/fy_pool_day.bsp . LAN naudojimui compose.yaml
-pakeisk 127.0.0.1 prie 8080 į serverio LAN IP, perkurk fastdl konteinerį ir
-server/cstrike/server.cfg nustatyk `sv_downloadurl "http://LAN_IP:8080/cstrike/"`.
-Valdymo prievado neatverk. Kol URL tuščias, naudojamas žaidimo failų siuntimas.
+| Atvaizdas | Turinys |
+|---|---|
+| cs16-pbu-panel:local | Valdymo programa ir 7 papildomų žemėlapių rinkinys. Žaidimo variklis, aktyvūs žemėlapiai, konfigūracija ir įskiepiai lieka prijungtame `server/`. |
+| cs16-pbu-fastdl:local | Visi diegimo metu esantys BSP, Pool Day RES, sprayer.wav ir AQS WAV. |
+| cs16-pbu-public:local | Svetainė, originalus „Windows“ kliento ZIP ir SHA-256 suma. |
+
+```bash
+./docker-build.sh --check
+./docker-build.sh
+```
+
+Antroji komanda sukuria ir patikrina atvaizdus. Ji nekeičia veikiančio
+serverio ir neatveria prievadų. Kai būsi pasiruošęs perjungti serverį,
+sustabdyk vietinę panelę (Ctrl+C sustabdys ir žaidimą). Jei naudotojo
+UID arba GID skiriasi nuo 1000, įrašyk CS_UID ir CS_GID į vietinį .env.
+
+```bash
+docker compose --profile fastdl up -d --no-build
+docker compose logs panel
+./check-public.sh
+curl -fI http://127.0.0.1:8080/cstrike/maps/fy_pool_day.bsp
+```
+
+Panelės žurnale surask privačią nuorodą ir per ją paleisk žaidimą.
+Klientas pasiekiamas http://127.0.0.1:8085/ . ZIP turinys nekoreguojamas.
+Papildomus žemėlapius žaidėjai gauna jungdamiesi prie serverio.
+Pagal nutylėjimą naudojamas žaidimo failų siuntimas. Norėdamas įjungti
+FastDL tinkle, vietiniame .env nustatyk FASTDL_BIND į serverio LAN IP,
+perkurk FastDL paslaugą ir aktyviame `server/cstrike/server.cfg` įrašyk
+`sv_downloadurl "http://LAN_IP:8080/cstrike/"`, pakeitęs LAN_IP adresu.
+Valdymo prievadą palik vietinį.
+
+Pakeitęs žemėlapius arba garsus vykdyk `docker compose --profile fastdl up -d --build fastdl`.
+Komanda `./cs fastdl` skirta atskirai failų kopijai už „Docker“ ribų.
+Visas paslaugas sustabdysi su `docker compose --profile fastdl down`.
 
 ## Statistikos skiltis
 
@@ -256,6 +283,6 @@ Patikrink botų judėjimą žaidime po pirmojo automatinio analizavimo.
   IP maiša. Jei keli žmonės turi bendrą IP, IP blokas paveiks juos visus.
 - Pokalbis rodo iki 16 paskutinių bendro kanalo žinučių šiame žemėlapyje.
 - Įkelk tik patikimus, savarankiškus BSP. Tikrinamas formatas ir starto taškai,
-  papildomi WAD, modeliai bei garsai neįkeliami. FastDL atnaujink su `./cs fastdl`.
+  papildomi WAD, modeliai bei garsai neįkeliami. Atnaujink FastDL pagal diegimo būdą.
 - AMXX jungikliai keičia plugins.ini. Pakeitimai įsigalioja nuo kito žemėlapio.
   Svarbiausi valdymo ir autentifikavimo įskiepiai neturi išjungimo mygtuko.
