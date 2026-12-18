@@ -286,3 +286,23 @@ Patikrink botų judėjimą žaidime po pirmojo automatinio analizavimo.
   papildomi WAD, modeliai bei garsai neįkeliami. Atnaujink FastDL pagal diegimo būdą.
 - AMXX jungikliai keičia plugins.ini. Pakeitimai įsigalioja nuo kito žemėlapio.
   Svarbiausi valdymo ir autentifikavimo įskiepiai neturi išjungimo mygtuko.
+
+## Autonominio paketo kūrimas
+
+Pirma įrašyk kodą į main. Iš projekto šaknies vykdyk
+
+```bash
+./offline/snapshot.sh
+git push origin main
+./offline/package.sh
+```
+
+Pirmas žingsnis išsaugo vietinį „Git“ įrašą su serveriu, žemėlapiais ir
+kliento ZIP. Įprastas main įkėlimas jo neperduoda. Norint perkelti ir šią
+istoriją, saugioje vietoje sukurk atskirą kopiją
+`git bundle create dist-private.bundle "refs/offline/$(git rev-parse HEAD)"`.
+Nenaudok viešo „mirror“ įkėlimo. Po serverio pakeitimų pakartok kopijavimą.
+Pakavimo scenarijus naudoja tik išsaugotą versiją. Kūrimo kompiuteriui
+gali reikėti interneto baziniams atvaizdams. Patikra be „Docker“ galima su
+`./offline/package.sh --check`. Rezultatas – `dist/CS16-Server-Offline.tar.gz`.
+[Diegimas be interneto](offline/README.md).

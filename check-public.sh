@@ -11,7 +11,7 @@ for path in api ui.js .run/key server.cfg; do
   test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/$path")" = 404
 done
 zip=files/CS16-PBU.zip
-hash=$(sha256sum downloads/CS16-PBU.zip | cut -d' ' -f1)
+if [[ -f client.sha256 ]]; then hash=$(cut -d" " -f1 client.sha256); else hash=$(sha256sum downloads/CS16-PBU.zip | cut -d" " -f1); fi
 test "$(get "$zip.sha256" | cut -d' ' -f1)" = "$hash"
 test "$(get "$zip" | sha256sum | cut -d' ' -f1)" = "$hash"
 echo 'Viešas puslapis, būsena ir ZIP patikrinti.'

@@ -15,3 +15,5 @@ __pycache__/
 *.key
 *.tar.gz
 *.zip
+/dist/
+*.bundle
