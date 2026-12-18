@@ -25,7 +25,7 @@ services:
       dockerfile: Dockerfile.fastdl
     image: cs16-pbu-fastdl:local
     profiles: [fastdl]
-    ports: ["${FASTDL_BIND:-127.0.0.1}:8080:80"]
+    ports: ["${FASTDL_BIND:-127.0.0.1}:${FASTDL_PORT:-8080}:80"]
   public:
     build:
       context: .
@@ -38,8 +38,9 @@ services:
     security_opt: ["no-new-privileges:true"]
     volumes:
       - ./public-state:/srv/state:ro
+      - ./public.nginx:/etc/nginx/nginx.conf:ro
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8085/"]
-      interval: 30s
+      test: ["CMD", "wget", "-S", "-O", "/dev/null", "http://127.0.0.1:8085/"]
+      interval: 5s
       timeout: 5s

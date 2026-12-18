@@ -5,6 +5,8 @@ AI administratoriui skirtas AGENTS.md yra paketo šaknyje.
 Paketui reikia x86-64 „Linux“ su 32 bitų programų palaikymu, veikiančio
 „Docker Engine“, „Compose v2“ su --wait, Bash, GNU tar ir coreutils.
 Diegimo komandas vykdyk savo paskyra. Išjunk kitą vietinę panelę ir serverį.
+Autonominio paketo FastDL prievadas yra 18080. Jei užimtas, paleisk su
+`FASTDL_PORT=18081 ./start.sh` ir atitinkamai pakeisk sv_downloadurl.
 
 ```bash
 tar -xzf CS16-Server-Offline.tar.gz
@@ -19,7 +21,7 @@ Saugok terminale rodomą panelės nuorodą. Prisijunk žaidime su
 pasiekiama http://127.0.0.1:8085/ . Patikra su curl ir Python 3 yra
 `./check-public.sh`. LAN atsisiuntimams į .env įrašyk PUBLIC_BIND ir
 FASTDL_BIND su serverio LAN IP, iš naujo paleisk paslaugas ir pakeisk
-sv_downloadurl į http://LAN_IP:8080/cstrike/ aktyviame server/cstrike/server.cfg.
+sv_downloadurl į http://LAN_IP:18080/cstrike/ aktyviame server/cstrike/server.cfg.
 
 Stabdyk su `docker compose --profile fastdl down`. Pakartotinai paleisk
 `./start.sh`. Jei reikia tik paslaugų, rinkis `./start.sh --no-game`.

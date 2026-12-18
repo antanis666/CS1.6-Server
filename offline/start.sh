@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export CS_UID=$(id -u) CS_GID=$(id -g)
+export FASTDL_PORT=${FASTDL_PORT:-18080}
 dc=(docker compose --profile fastdl)
 sha256sum -c SHA256SUMS
 docker load -i images.tar

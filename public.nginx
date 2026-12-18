@@ -24,7 +24,7 @@ http {
         add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'" always;
         add_header Content-Disposition $attachment;
         add_header Cache-Control "no-cache" always;
-        location = / { alias /srv/site/live.html; default_type text/html; }
+        location = / { rewrite ^ /live last; }
         location = /live { alias /srv/site/live.html; default_type text/html; }
         location = /live.css {}
         location = /live.js {}

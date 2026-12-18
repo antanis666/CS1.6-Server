@@ -17,14 +17,14 @@ git archive "$ref" | tar -xf - -C "$work/src"
 git rev-parse "$ref" > "$pkg/VERSION"
 cd "$work/src"
 tar -cf "$pkg/server.tar" server
-cp AGENTS.md compose.yaml offline/start.sh offline/README.md check-public.sh "$pkg/"
+cp AGENTS.md public.nginx compose.yaml offline/start.sh offline/README.md check-public.sh "$pkg/"
 touch "$pkg/client.sha256"
 if [[ -f downloads/CS16-PBU.zip ]]; then sha256sum downloads/CS16-PBU.zip > "$pkg/client.sha256"; fi
 if [[ ${1:-} == --check ]]; then ./docker-build.sh --check; exit; fi
 ./docker-build.sh
 docker image save -o "$pkg/images.tar" cs16-pbu-panel:local cs16-pbu-public:local cs16-pbu-fastdl:local
 cd "$pkg"
-sha256sum images.tar server.tar compose.yaml client.sha256 > SHA256SUMS
+sha256sum images.tar server.tar compose.yaml public.nginx client.sha256 > SHA256SUMS
 tar -C "$work" -czf "$work/package.tar.gz" "$name"
 mv "$work/package.tar.gz" "$out/$name.tar.gz"
 echo "$out/$name.tar.gz"
