@@ -6,10 +6,12 @@ git diff --quiet HEAD -- || { echo 'Pirmiausia įrašyk kodo pakeitimus į Git.'
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git archive HEAD | tar -xf - -C "$work"
-tar --exclude=logs --exclude=steamapps --exclude='*.ztmp' --exclude='*.log' \
+files=(server downloads/maps)
+if [[ -f downloads/CS16-PBU.zip ]]; then files+=(downloads/CS16-PBU.zip); fi
+tar --exclude=logs --exclude=cl_dlls --exclude=steamapps --exclude='*.ztmp' --exclude='*.log' \
     --exclude='*.dem' --exclude='*.dmp' --exclude='csstats.dat' --exclude='pbu_*.txt.tmp' \
     --exclude='*/data/pbu_*' --exclude='pbu_bans.ini' --exclude=banned.cfg --exclude=listip.cfg \
-    --exclude=users.ini --exclude=sql.cfg -cf - server downloads/maps downloads/CS16-PBU.zip |
+    --exclude=users.ini --exclude=sql.cfg -cf - "${files[@]}" |
     tar -xf - -C "$work"
 export GIT_DIR="$(git rev-parse --absolute-git-dir)" GIT_WORK_TREE="$work" GIT_INDEX_FILE="$work/.snapshot-index"
 cd "$work"
@@ -20,7 +22,7 @@ grep -q '^SteamIdHashSalt = OFFLINE_SALT' "$game/addons/reunion/reunion.cfg"
 touch "$game/addons/amxmodx/configs/users.ini"
 ./cs check
 git read-tree HEAD
-git add -f -- server downloads/maps downloads/CS16-PBU.zip
+git add -f -- "${files[@]}"
 tree=$(git write-tree)
 ref=refs/offline/$(git rev-parse HEAD)
 old=$(git rev-parse --verify -q "$ref" || true)

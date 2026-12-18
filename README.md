@@ -7,6 +7,21 @@
 
 ## Diegimas
 
+[AI administratoriaus instrukcija](AGENTS.md) apima paleidimą, patikrą ir atkūrimą.
+
+Naujoje Git kopijoje yra pradinė serverio versija su žemėlapiais ir garsais.
+„Windows“ klientas į viešą istoriją neįtrauktas. Įdiegęs Python 3 ir Docker
+su Compose, projekto šaknyje vykdyk
+
+```bash
+./offline/setup.sh
+./docker-build.sh --check
+```
+
+Tęsk pagal „Docker diegimas“ skyrių. Jei jau turi server/, setup.sh praleisk.
+
+### Alternatyvus diegimas per SteamCMD
+
 Jei jau turi įdiegtą `server/`, pereik prie [valdymo](#valdymas).
 Naujam diegimui „Debian“ arba „Ubuntu“ x86-64 sistemoje reikia interneto
 ir 32 bitų bibliotekų. Diegimo scenarijus vykdyk paprasto naudotojo teisėmis.
@@ -37,9 +52,9 @@ katalogą į tą pačią vietą naujame projekte. Reikalingi failai išvardyti
 ./cs check
 ```
 
-Viešo puslapio atvaizdui papildomai reikia `downloads/CS16-PBU.zip`.
+Jei nori siūlyti klientą svetainėje, vietoje pridėk `downloads/CS16-PBU.zip`.
 Prieš skelbdamas patikrink, ar turi teisę platinti archyvą.
-„Git“ saugykloje nėra žaidimo, kliento archyvo ar veikiančio serverio duomenų.
+Be ZIP svetainė veikia su paslėpta atsisiuntimo skiltimi.
 
 ## Valdymas
 
@@ -82,13 +97,13 @@ išsaugojimas. Pirmą kartą užkrovus patikrink botų judėjimą ir žurnalą.
 ## Docker diegimas „Linux“ sistemoje
 
 Reikia „Docker Engine“, „Compose“, Python 3, jau įdiegto `server/`,
-`downloads/maps/` ir `downloads/CS16-PBU.zip`. Vien „git clone“ neužtenka.
+`downloads/maps/` iš `./offline/setup.sh`. Kliento ZIP neprivalomas.
 
 | Atvaizdas | Turinys |
 |---|---|
 | cs16-pbu-panel:local | Valdymo programa ir 7 papildomų žemėlapių rinkinys. Žaidimo variklis, aktyvūs žemėlapiai, konfigūracija ir įskiepiai lieka prijungtame `server/`. |
 | cs16-pbu-fastdl:local | Visi diegimo metu esantys BSP, Pool Day RES, sprayer.wav ir AQS WAV. |
-| cs16-pbu-public:local | Svetainė, originalus „Windows“ kliento ZIP ir SHA-256 suma. |
+| cs16-pbu-public:local | Svetainė ir, jei įdėtas, originalus „Windows“ kliento ZIP ir SHA-256 suma. |
 
 ```bash
 ./docker-build.sh --check
@@ -108,7 +123,7 @@ curl -fI http://127.0.0.1:8080/cstrike/maps/fy_pool_day.bsp
 ```
 
 Panelės žurnale surask privačią nuorodą ir per ją paleisk žaidimą.
-Klientas pasiekiamas http://127.0.0.1:8085/ . ZIP turinys nekoreguojamas.
+Jei pridėtas, klientas pasiekiamas http://127.0.0.1:8085/ . ZIP turinys nekoreguojamas.
 Papildomus žemėlapius žaidėjai gauna jungdamiesi prie serverio.
 Pagal nutylėjimą naudojamas žaidimo failų siuntimas. Norėdamas įjungti
 FastDL tinkle, vietiniame .env nustatyk FASTDL_BIND į serverio LAN IP,
@@ -178,9 +193,9 @@ Našumo įskiepiui reikalingas AMXX engine modulis.
 
 ## Viešas būsenos puslapis ir Windows klientas
 
-„public“ yra atskiras Nginx atvaizdas su downloads/CS16-PBU.zip. Archyvas
+„public“ yra atskiras Nginx atvaizdas su pasirenkamu downloads/CS16-PBU.zip. Archyvas
 įtraukiamas kuriant atvaizdą. Pakeitęs ZIP iš naujo vykdyk
-`docker compose up -d --build public`. Archyvas ir žaidimo failai į Git nepatenka.
+`docker compose up -d --build public`. Kliento ZIP į main nepatenka.
 Administravimo atvaizdas kliento ZIP nekopijuoja.
 
 Jei žaidimą valdai per vietinį `./cs web`, atnaujintą panelę paleisk po
@@ -298,7 +313,7 @@ git push origin main
 ```
 
 Pirmas žingsnis išsaugo vietinį „Git“ įrašą su serveriu, žemėlapiais ir
-kliento ZIP. Įprastas main įkėlimas jo neperduoda. Norint perkelti ir šią
+pasirenkamu kliento ZIP. Įprastas main įkėlimas jo neperduoda. Norint perkelti ir šią
 istoriją, saugioje vietoje sukurk atskirą kopiją
 `git bundle create dist-private.bundle "refs/offline/$(git rev-parse HEAD)"`.
 Nenaudok viešo „mirror“ įkėlimo. Po serverio pakeitimų pakartok kopijavimą.

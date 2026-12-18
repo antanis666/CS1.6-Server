@@ -1,5 +1,7 @@
 # CS 1.6 be interneto
 
+AI administratoriui skirtas AGENTS.md yra paketo šaknyje.
+
 Paketui reikia x86-64 „Linux“ su 32 bitų programų palaikymu, veikiančio
 „Docker Engine“, „Compose v2“ su --wait, Bash, GNU tar ir coreutils.
 Diegimo komandas vykdyk savo paskyra. Išjunk kitą vietinę panelę ir serverį.
@@ -27,4 +29,4 @@ Naują paketą išskleisk atskirame kataloge. Nepaleisk dviejų kopijų vienu me
 
 Pradinė kopija skirta LAN. Žurnalai, ankstesnė statistika, administratorių
 paskyros, SQL nustatymai, blokavimai ir serverio slaptažodžiai neperkeliami.
-Kliento ZIP kopijuojamas nepakeistas. Laikyk paketą privačiai.
+Jei yra, kliento ZIP kopijuojamas nepakeistas. Laikyk paketą privačiai.

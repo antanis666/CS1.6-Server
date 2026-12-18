@@ -14,6 +14,9 @@ sounds = list(root.glob("sound/AQS/*.wav"))
 if not maps or not sounds:
     raise SystemExit("Trūksta žemėlapių arba AQS garsų")
 print(f"FastDL: {len(maps)} BSP, {len(sounds)} AQS WAV")
+if not Path("downloads/CS16-PBU.zip").exists():
+    print("Svetainė be kliento")
+    raise SystemExit(0)
 with ZipFile("downloads/CS16-PBU.zip") as archive:
     if not any(Path(name).name.lower() == "hl.exe" for name in archive.namelist()):
         raise SystemExit("Kliento ZIP trūksta hl.exe")
@@ -32,6 +35,10 @@ mkdir -p .run backups public-state
   cd server
   sha256sum cstrike/maps/*.bsp cstrike/maps/fy_pool_day.res cstrike/sound/ambience/sprayer.wav cstrike/sound/AQS/*.wav
 ) | "${compose[@]}" run --rm -T --no-deps --entrypoint sh fastdl -c 'cd /usr/share/nginx/html && sha256sum -c -'
+if [[ -f downloads/CS16-PBU.zip ]]; then
 sha256sum downloads/CS16-PBU.zip | sed 's|downloads/|/srv/site/files/|' |
   "${compose[@]}" run --rm -T --no-deps --entrypoint sha256sum public -c -
+else
+  "${compose[@]}" run --rm -T --no-deps --entrypoint sh public -c 'test ! -e /srv/site/files/CS16-PBU.zip'
+fi
 echo 'Visi trys atvaizdai patikrinti. Paslaugos nepaleistos.'

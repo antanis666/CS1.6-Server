@@ -16,8 +16,9 @@ git archive "$ref" | tar -xf - -C "$work/src"
 git rev-parse "$ref" > "$pkg/VERSION"
 cd "$work/src"
 tar -cf "$pkg/server.tar" server
-cp compose.yaml offline/start.sh offline/README.md check-public.sh "$pkg/"
-sha256sum downloads/CS16-PBU.zip > "$pkg/client.sha256"
+cp AGENTS.md compose.yaml offline/start.sh offline/README.md check-public.sh "$pkg/"
+touch "$pkg/client.sha256"
+if [[ -f downloads/CS16-PBU.zip ]]; then sha256sum downloads/CS16-PBU.zip > "$pkg/client.sha256"; fi
 if [[ ${1:-} == --check ]]; then ./docker-build.sh --check; exit; fi
 ./docker-build.sh
 docker image save -o "$pkg/images.tar" cs16-pbu-panel:local cs16-pbu-public:local cs16-pbu-fastdl:local
