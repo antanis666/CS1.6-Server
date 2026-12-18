@@ -5,6 +5,7 @@ id=$(git rev-parse HEAD)
 ref=refs/offline/$id
 git rev-parse --verify "$ref" >/dev/null || { echo 'Paleisk ./offline/snapshot.sh'; exit 1; }
 if [[ ${1:-} != --check ]]; then git merge-base --is-ancestor "$id" origin/main || { echo 'Pirmiausia git push origin main'; exit 1; } fi
+if [[ ${1:-} != --check ]]; then ./offline/check-docker.sh; fi
 mkdir -p dist
 out=$PWD/dist
 work=$(mktemp -d "$out/build.XXXXXX")

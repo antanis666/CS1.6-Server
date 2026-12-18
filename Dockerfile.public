@@ -1,11 +1,11 @@
-FROM python:3-alpine AS site
+FROM nginx:alpine AS site
 WORKDIR /input
-COPY . .
+COPY live.html live.css live.js ./
+COPY downloads/ downloads/
 RUN set -eu; mkdir -p /srv/site/files; cp live.html live.css live.js /srv/site/; \
     if [ -f downloads/CS16-PBU.zip ]; then \
       cp downloads/CS16-PBU.zip /srv/site/files/; \
       cd /srv/site/files; chmod 644 CS16-PBU.zip; \
-      python -m zipfile -t CS16-PBU.zip; \
       sha256sum CS16-PBU.zip > CS16-PBU.zip.sha256; \
       sed -i 's/<section id="download" hidden>/<section id="download">/' ../live.html; \
     fi

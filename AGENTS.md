@@ -98,3 +98,15 @@ neperrašyk jos visais gyvo serverio duomenimis.
 Viešai siųsk tik main. Nekelk kliento ZIP, refs/offline/*, *.bundle,
 dist/, .env, panelės rakto, vartotojų duomenų, žurnalų ar atsarginių kopijų.
 Nenaudok git push --mirror. Prieš siųsdamas peržiūrėk git diff --cached --stat.
+
+## 6. Jei nepavyksta gauti bazinių atvaizdų
+
+Kūrimo kompiuteryje paleisk `./offline/check-docker.sh`. Jis patikrina
+vietinius atvaizdus ir atsisiunčia trūkstamus. Jei „docker pull“ rodo
+„no such host“, palygink `resolvectl query registry-1.docker.io` ir
+`getent ahosts registry-1.docker.io`. Jei nepavyksta abu, tikrink aktyvaus
+ryšio DNS su `resolvectl status`. Jei kompiuteris vardą randa, o Docker
+nepavyksta, patikrink `docker context show` ir Docker tarnybos žurnalą.
+Nekeisk viso kompiuterio DNS ir neperkrauk veikiančių konteinerių aklai.
+Pirmą kartą kuriant panelę reikia ir Debian paketų šaltinių. Paruošto
+autonominio archyvo paleidimui šie atsisiuntimai nereikalingi.

@@ -1,6 +1,7 @@
 FROM nginx:alpine
 RUN rm -f /usr/share/nginx/html/index.html /usr/share/nginx/html/50x.html
 WORKDIR /usr/share/nginx/html/cstrike
-COPY --chmod=644 server/cstrike/maps/*.bsp server/cstrike/maps/fy_pool_day.res maps/
-COPY --chmod=644 server/cstrike/sound/ambience/sprayer.wav sound/ambience/
-COPY --chmod=644 server/cstrike/sound/AQS/*.wav sound/AQS/
+COPY server/cstrike/maps/*.bsp server/cstrike/maps/fy_pool_day.res maps/
+COPY server/cstrike/sound/ambience/sprayer.wav sound/ambience/
+COPY server/cstrike/sound/AQS/*.wav sound/AQS/
+RUN chmod 644 maps/* sound/ambience/* sound/AQS/*
