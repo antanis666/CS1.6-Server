@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!cs
+!install.sh
+!install-aqs.sh
+!panel.py
+!index.html
+!ui.js
+!style.css
+!config/
+!config/**
+!leaderboard.py
+!live.*
+!performance.py
+!settings.py
+!management.py
+!admin.js

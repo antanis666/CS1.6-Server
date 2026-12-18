@@ -1,0 +1,44 @@
+services:
+  panel:
+    build: .
+    network_mode: host
+    user: "${CS_UID:-1000}:${CS_GID:-1000}"
+    init: true
+    environment:
+      PUBLIC_GAME_ADDRESS: "${PUBLIC_GAME_ADDRESS:-}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    stop_grace_period: 15s
+    volumes:
+      - ./server:/app/server
+      - ./public-state:/app/public-state
+      - ./downloads/maps:/app/downloads/maps:ro
+      - ./backups:/app/backups
+      - ./.run:/app/.run
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/',timeout=4)"]
+      interval: 30s
+      timeout: 6s
+  fastdl:
+    image: nginx:alpine
+    profiles: [fastdl]
+    ports: ["127.0.0.1:8080:80"]
+    volumes:
+      - ./fastdl:/usr/share/nginx/html:ro
+  public:
+    build:
+      context: .
+      dockerfile: Dockerfile.public
+    image: cs16-pbu-public:local
+    ports: ["${PUBLIC_BIND:-127.0.0.1}:8085:8085"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./public-state:/srv/state:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8085/"]
+      interval: 30s
+      timeout: 5s

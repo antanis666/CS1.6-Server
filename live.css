@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 50% -10%,#1b2430,#0e1116 60%);color:#e6edf3;font:14px ui-monospace,Consolas,monospace;display:grid;place-items:center;padding:24px}
+main{width:min(640px,100%);min-width:0}
+h1,p{text-align:center}
+h1{overflow-wrap:anywhere;text-transform:uppercase;font-size:26px;letter-spacing:1px;color:#f0a020;margin:0 0 6px}
+p{font-size:13px;color:#8b98a5;margin:0 0 18px}
+article{background:#161b22;border:1px solid #2a3240;border-radius:14px;padding:22px;box-shadow:0 12px 40px #0007}
+header,footer,.connect div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:18px;font-size:18px;overflow-wrap:anywhere}
+b,td span{display:inline-block;padding:2px 8px;border-radius:999px;font:bold 11px monospace;border:1px solid #8b98a566;color:#8b98a5}
+b{padding:4px 12px;white-space:nowrap;font-size:12px;background:#da363322;color:#ff7b72;border-color:#da363366}
+.on{background:#2ea04322;color:#56d364;border-color:#2ea04366}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.grid div,.connect{background:#1c232d;border:1px solid #2a3240;border-radius:10px;padding:12px 14px}
+.grid div,.connect,h2,th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8b98a5}
+.grid strong{display:block;color:#e6edf3;font-size:16px;margin-top:5px;text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+#clock,#players{font-size:20px}
+h2{border-top:1px solid #2a3240;padding-top:14px;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid #2a324099;overflow-wrap:anywhere}
+th{font-weight:500}
+th:last-child,td:last-child{text-align:right}
+td:first-child{width:60%}
+.T{background:#f0a02026;color:#f0a020;border-color:#f0a02066}
+.CT{background:#58a6ff26;color:#58a6ff;border-color:#58a6ff66}
+.connect{margin-top:14px}
+.connect div{margin-top:8px}
+code{font-size:14px;color:#e6edf3;text-transform:none;letter-spacing:0;user-select:all;overflow-wrap:anywhere}
+button{background:#f0a020;color:#1a1300;border:0;border-radius:8px;padding:9px 14px;font:bold 12px monospace;cursor:pointer}
+footer{margin-top:14px;color:#8b98a5;font-size:11px;flex-wrap:wrap}
+@media(max-width:520px){body{padding:7px}article{padding:12px}.grid{gap:6px}.grid div{padding:10px 7px}#players,#clock{font-size:16px}h1{font-size:21px}header{font-size:15px}td{font-size:12px}}
+#download{margin-top:16px;text-align:center}
+#download a{color:#a7b6c8;font-size:12px}
+#download .client{display:block;color:#1a1300;background:#f0a020;border-radius:8px;font-weight:bold;font-size:15px;text-decoration:none;padding:13px}
+#download .client:hover{background:#ffb942}
+#download p{margin:10px 0 6px;line-height:1.55}
+#download code{white-space:normal;font-size:13px}

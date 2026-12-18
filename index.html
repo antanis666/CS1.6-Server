@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="lt">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 1.6 · Valdymas</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/ui.js"></script>
+<script defer src="/admin.js"></script>
+<header><b>CS <em>1.6</em></b><small id="mode">LAN &nbsp; / &nbsp; UDP 27015</small><strong id="state">Jungiamasi…</strong></header>
+<nav><button id="now" aria-pressed="false">Būsena</button><button id="manage" aria-pressed="true">Valdymas</button><button id="ranking" aria-pressed="false">Statistika</button><button id="performance" aria-pressed="false">Našumas</button><button id="adminTab" aria-pressed="false">Administravimas</button></nav>
+<iframe id="live" title="Serverio būsena" src="/live" hidden></iframe>
+<section id="perf" hidden>
+<div class="toolbar"><h1>Serverio našumas</h1><p id="perfTime" role="status">Laukiama matavimų…</p></div>
+<div class="metrics">
+<div>Serverio FPS<b id="pfps">—</b></div><div>HLDS procesorius<b id="pcpu">—</b></div>
+<div>HLDS atmintis<b id="pram">—</b></div><div>Veikimo trukmė<b id="puptime">—</b></div></div>
+<div id="alerts" role="status"></div>
+<h2>Serverio FPS · paskutinės 10 min.</h2>
+<canvas id="trend" width="1000" height="210" aria-label="FPS per 10 minučių"></canvas>
+<p id="range"></p>
+<p>FPS vidurkis per maždaug 3 s. 100 % CPU atitinka vieną branduolį. Atmintis rodoma pagal RSS.</p>
+<h2>Žaidėjų ryšys · be botų</h2>
+<div class="scroll"><table><thead><tr><th>Žaidėjas</th><th>Ping</th><th>Prarasta paketų</th></tr></thead><tbody id="network"></tbody></table></div>
+<p id="noPlayers"></p>
+<h2>AMXX klaidų žurnalas · iki 30 paskutinių įrašų</h2>
+<pre id="faults"></pre>
+</section>
+<section id="stats" hidden>
+<div class="toolbar"><h1>Žaidėjų reitingas</h1>
+<select id="filter" aria-label="Rodyti reitinge"><option value="all">Visi dalyviai</option><option value="human">Tik žaidėjai</option><option value="bot">Tik botai</option></select></div>
+<p id="updated" role="status">Skaitomi žurnalai…</p>
+<div class="metrics"><div>Dalyviai<b id="count"></b></div><div>Nukovimai<b id="kills"></b></div><div>Populiariausias ginklas<b id="weapon"></b></div></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Slapyvardis</th><th>Nukovimai</th><th>Žūtys</th><th>K/D</th><th>Geriausias ginklas</th></tr></thead><tbody></tbody></table></div>
+<p>Visi išsaugoti žurnalai · Skaičiuojama pagal slapyvardį ir dalyvio tipą. Žūtys apima tik kito dalyvio nukovimus.</p>
+</section>
+<main>
+<section>
+<h1>Serverio konsolė</h1>
+<div id="error" role="alert"></div>
+<pre id="log">Laukiama serverio išvesties…</pre>
+<form><span>›</span><input aria-label="Komanda" placeholder="Įvesk HLDS komandą" autocomplete="off" maxlength="240" required><button>Siųsti ↵</button></form>
+</section>
+<aside>
+<h2>Žemėlapis</h2>
+<select aria-label="Žemėlapis"></select>
+<button id="go">Paleisti</button>
+<details id="vote"><summary>Balsavimas dėl žemėlapio</summary>
+<p>Pasirink iki 4 žemėlapių. Vienam žemėlapiui rodomas „Taip / Ne“ balsavimas.</p>
+<div id="ballot"></div>
+<button id="voteStart" disabled>Pradėti balsavimą</button>
+<button data-cmd="amx_cancelvote">Atšaukti balsavimą</button>
+</details>
+<button id="stop">Stabdyti serverį</button>
+<h2>Serverio nustatymai</h2>
+<fieldset id="networkMode"><legend>Tinklo režimas</legend>
+<button data-setting="sv_lan" value="1" disabled>LAN</button>
+<button data-setting="sv_lan" value="0" disabled>Internetas</button>
+</fieldset>
+<p id="networkHint"></p>
+<fieldset><legend>Botai rezultatų lentelėje</legend>
+<button data-setting="yb_show_latency" value="1" disabled>BOT</button>
+<button data-setting="yb_show_latency" value="0" disabled>Tuščia</button>
+<button data-setting="yb_show_latency" value="2" disabled>Imituotas ping</button>
+</fieldset>
+<fieldset><legend>Botų vardai</legend>
+<button data-setting="pbu_bot_names" value="lt" disabled>Lietuviški</button>
+<button data-setting="pbu_bot_names" value="en" disabled>Angliški</button>
+</fieldset>
+<p id="savedSetting" role="status"></p>
+<h2>Greitos komandos</h2>
+<div id="quick"></div>
+<details><summary>Komandos žaidime</summary>
+<p>Visiems pokalbyje · /rtv, timeleft, nextmap</p>
+<p>Administratoriui · /maps, /votemap</p>
+<p>Konsolėje · amxmodmenu, amx_mapmenu, amx_votemapmenu</p>
+</details>
+<h2>Konfigūracija</h2>
+<button id="backup">Sukurti atsarginę kopiją</button>
+</aside>
+</main>
+<section id="adminPage" hidden>
+<div class="toolbar"><h1>Administravimas</h1><strong id="activeMode"></strong></div>
+<div id="feedback" role="status"></div>
+<h2>Žaidimo profilis</h2>
+<div id="profiles"></div>
+<dialog id="privateDialog"><form id="privateForm"><label>Privataus serverio slaptažodis
+<input type="password" id="privateKey" autocomplete="new-password" pattern="[A-Za-z0-9._\-]{8,30}" required placeholder="8–30 simbolių"></label>
+<button type="submit">Išsaugoti</button><button type="button" id="dismiss">Atšaukti</button></form>
+<p>Lotyniškos raidės, skaičiai, taškas, brūkšnys arba pabraukimas.</p></dialog>
+<p>Profilio keitimas paleidžia jo pradinį žemėlapį iš naujo. Privačiam režimui ir išėjimui iš jo sustabdyk žaidimą. LAN ir interneto režimas nesikeičia.</p>
+<div id="adminGrid">
+<div>
+<h2>Žaidėjai</h2>
+<label>Blokavimo trukmė <select id="duration"><option value="15">15 min.</option><option value="60">1 val.</option><option value="1440">1 diena</option><option value="10080">7 dienos</option></select></label>
+<div id="roster"></div>
+<h2>Blokavimai per web konsolę</h2><div id="banList"></div>
+<h2>Viešas žaidimo pokalbis</h2>
+<pre id="chatLog"></pre>
+<form id="sendChat"><input aria-label="Pranešimas žaidėjams" placeholder="Žinutė visiems žaidėjams" maxlength="160" required><button>Siųsti</button></form>
+</div>
+<div>
+<h2>YaPB nustatymai</h2>
+<div id="botOptions"></div>
+<p id="botHint"></p>
+<h2>Žemėlapiai ir navigacija</h2>
+<p id="graphReport"></p>
+<input id="bsp" type="file" accept=".bsp" aria-label="Pasirink BSP">
+<button id="uploadMap">Įkelti žemėlapį</button>
+<p>Tik patikimi GoldSrc .bsp iki 32 MiB. Papildomi resursai neįkeliami. Nauji meniu įsigalioja pakeitus žemėlapį.</p>
+<h2>AMXX įskiepiai</h2><p>Pasirinkimas įsigalioja nuo kito žemėlapio.</p><div id="extensions"></div>
+</div>
+</div>
+</section>
+
+<footer>Vietinis valdymas · 16 vietų · Uždarius naršyklę serveris veiks toliau.</footer>
+</html>

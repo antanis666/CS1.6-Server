@@ -1,0 +1,17 @@
+/server/
+/downloads/
+/.env
+/steamcmd/
+*.log
+/backups/
+/.run/
+/fastdl/
+__pycache__/
+/public-state/*.json*
+
+.env.*
+!.env.example
+*.pem
+*.key
+*.tar.gz
+*.zip

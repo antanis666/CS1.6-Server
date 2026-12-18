@@ -1,0 +1,46 @@
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+events { worker_connections 512; }
+http {
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+    access_log off;
+    server_tokens off;
+    sendfile on;
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+    map $uri $attachment {
+        default "";
+        /files/CS16-PBU.zip 'attachment; filename="CS16-PBU.zip"';
+    }
+    server {
+        listen 8085;
+        root /srv/site;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'" always;
+        add_header Content-Disposition $attachment;
+        add_header Cache-Control "no-cache" always;
+        location = / { alias /srv/site/live.html; default_type text/html; }
+        location = /live { alias /srv/site/live.html; default_type text/html; }
+        location = /live.css {}
+        location = /live.js {}
+        location = /status {
+            alias /srv/state/status.json;
+            default_type application/json;
+            etag off;
+            if_modified_since off;
+            error_page 404 = @offline;
+        }
+        location @offline {
+            default_type application/json;
+            return 200 '{"online":false,"playerlist":[]}';
+        }
+        location = /files/CS16-PBU.zip { max_ranges 1; }
+        location = /files/CS16-PBU.zip.sha256 { default_type text/plain; }
+        location / { return 404; }
+    }
+}

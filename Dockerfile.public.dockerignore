@@ -1,0 +1,9 @@
+**
+!Dockerfile.public
+!public.nginx
+!live.html
+!live.css
+!live.js
+!downloads/
+downloads/**
+!downloads/CS16-PBU.zip

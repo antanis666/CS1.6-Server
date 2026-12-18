@@ -1,0 +1,11 @@
+FROM python:3-alpine AS client
+COPY downloads/CS16-PBU.zip /srv/site/files/CS16-PBU.zip
+RUN cd /srv/site/files && chmod 644 CS16-PBU.zip && python -c "import zipfile; assert zipfile.ZipFile('CS16-PBU.zip').testzip() is None" && sha256sum CS16-PBU.zip > CS16-PBU.zip.sha256
+FROM nginx:alpine
+COPY --from=client /srv/site/files/ /srv/site/files/
+COPY public.nginx /etc/nginx/nginx.conf
+COPY live.html live.css live.js /srv/site/
+RUN sed -i 's/<section id="download" hidden>/<section id="download">/' /srv/site/live.html && nginx -t
+USER nginx
+EXPOSE 8085
+ENTRYPOINT ["nginx", "-g", "daemon off;"]
