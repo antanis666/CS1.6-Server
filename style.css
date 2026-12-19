@@ -72,16 +72,22 @@ fieldset button{flex:auto;width:auto;margin:0;padding:7px;font-size:13px}
 #chatLog{height:220px}
 #feedback{position:sticky;top:0;background:#101518;color:#ffbe72;z-index:2;padding:8px 0}
 @media(max-width:850px){#adminGrid{grid-template-columns:100%}#profiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-dialog{background:#161f23;color:#ecf0e9;border:1px solid #374449;border-radius:12px;max-width:min(95vw,500px)}
+body:has(dialog[open]){overflow:hidden}
+dialog{overflow-wrap:anywhere;overscroll-behavior:contain;background:#161f23;color:#ecf0e9;border:1px solid #374449;border-radius:12px;max-width:min(95vw,500px)}
 dialog::backdrop{background:#050a0dc9}
-#privateForm{display:grid;grid-template-columns:1fr 1fr}
+#privateForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#privateForm label,#rulesForm label>*,#levelRows select{min-width:0}
+#levelRows button{padding-inline:0;width:100%}
+#rulesHelp{min-width:0;max-height:15dvh;overflow:auto}
+#feedback:empty{display:none}
+#adminPage,.metrics,#error,.login{overflow-wrap:anywhere}
 #privateForm label{grid-column:1/-1}
 #privateKey{display:block;width:100%;margin-top:12px;background:#101518;padding:10px}
 #profiles>div{display:flex;flex-direction:column}
 #profiles>div button:first-child{flex:1}
 #profiles>div button+button{padding:9px 16px;color:#c1fa63}
 #signOut{width:auto;margin:0;font-size:13px}
-#rulesForm,.login form{display:grid;gap:14px;border-radius:12px;padding:24px}
+.login form{display:grid;gap:14px;border-radius:12px;padding:24px}
 #rulesForm label,.login label{display:grid;gap:8px}
 #rulesForm input,.login input{width:100%;border:1px solid #556469;border-radius:6px;padding:12px;background:#101518}
 #rulesForm h1,.login h1{margin:0}
@@ -101,20 +107,24 @@ dialog::backdrop{background:#050a0dc9}
   overflow:hidden;
 }
 #cycleForm{
-  display:grid;
-  grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
   gap:10px;
   height:100%;
   min-height:0;
   padding:16px;
-  overflow:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
   border-radius:12px;
 }
-#cycleForm h1,#cycleForm p{margin:0}
+#cycleForm>:not(#cycleList){flex:0 0 auto}
+#cycleForm h1,#adminPage #cycleForm p{margin:0}
 #cycleForm>label{display:grid;grid-template-columns:1fr minmax(150px,40%);align-items:center;gap:12px}
 #cycleForm select{margin:0;min-width:0}
 #cycleFilter{width:100%;border:1px solid #556469;border-radius:6px;padding:10px}
 #cycleList{
+  flex:1 1 auto;
   min-height:0;
   overflow-y:auto;
   overscroll-behavior:contain;
@@ -127,12 +137,12 @@ dialog::backdrop{background:#050a0dc9}
 #cycleList input{flex:none;accent-color:#c1fa63;width:18px;height:18px}
 #cycleList label:hover{background:#364044}
 #cycleCount{color:#c1fa63;font-size:13px}
-#cycleForm>p{font-size:12px;line-height:1.4}
-#cycleForm>div:last-child{display:flex;gap:8px;align-items:center}
+#adminPage #cycleForm>p{font-size:12px;line-height:1.4}
+#cycleForm>div:last-child{display:flex;gap:8px;align-items:center;flex:0 0 auto;position:relative;z-index:2;padding-top:8px;border-top:1px solid #374449;background:#20292e}
 #cycleForm button{margin:0}
 #cycleCancel{background:transparent;color:inherit}
 #rulesDialog{width:min(760px,96vw);max-width:96vw;padding:0;max-height:94dvh;overflow:hidden}
-#rulesForm{display:flex;flex-direction:column;padding:0;gap:0;height:min(860px,92dvh);max-height:92dvh;overflow:hidden}
+#rulesForm{display:flex;flex-direction:column;align-items:stretch;border-radius:12px;padding:0;gap:0;height:min(860px,92dvh);max-height:92dvh;overflow-y:auto;overscroll-behavior:contain}
 .ruleHead,.ruleFoot{display:flex;align-items:center;gap:10px;padding:16px 20px;flex-wrap:wrap;flex:0 0 auto}
 .ruleFoot{background:#20292e;border-top:1px solid #374449;position:relative;z-index:2}
 #ruleCount{font:14px monospace;margin-left:auto}
@@ -170,7 +180,14 @@ dialog::backdrop{background:#050a0dc9}
   #adminGrid label{align-items:flex-start}
   #adminGrid select{max-width:58%;white-space:normal}
   #roster>div,#banList>div,#extensions>div{align-items:center}
-  #feedback{z-index:6}
+  #feedback{position:static}
+  #cycleForm>div:last-child{flex-wrap:wrap}
+  #cycleTitle,#rulesTitle{font-size:20px}
+  #privateForm{gap:8px}
+  #privateForm button{padding-inline:4px}
+  input:not([type=checkbox]),#adminGrid select,dialog select{font-size:16px}
+  #cycleList label:not([hidden]){min-height:44px}
+  #rulesForm .ruleFoot button,#levelRows button{min-height:40px}
   #cycleDialog,#rulesDialog,#privateDialog{
     width:calc(100vw - 16px);
     max-width:none;
@@ -178,11 +195,11 @@ dialog::backdrop{background:#050a0dc9}
     margin:auto;
     border-radius:12px;
   }
-  #cycleDialog{height:calc(100dvh - 16px)}
+  #cycleDialog{height:min(760px,calc(100dvh - 16px))}
   #cycleForm{padding:12px;gap:8px}
   #cycleForm>label{grid-template-columns:1fr}
-  #cycleForm>p{font-size:11px}
-  #cycleForm>div:last-child{position:sticky;bottom:0;padding:6px 0;background:#20292e}
+  #adminPage #cycleForm>p{font-size:11px}
+  #cycleForm>div:last-child{padding:6px 0;background:#20292e}
   #cycleForm>div:last-child button{flex:1}
   #rulesForm{height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}
   .ruleHead,.ruleFoot{padding:10px}
@@ -194,9 +211,19 @@ dialog::backdrop{background:#050a0dc9}
 }
 @media(max-width:380px){
   body{padding:0 8px}
+  #privateForm{grid-template-columns:minmax(0,1fr)}
   #cycleForm{padding:9px}
   #rulesForm label:not([hidden]){grid-template-columns:1fr}
   .ruleFoot{gap:5px}
   #rulesForm .ruleFoot button{font-size:11px;padding:7px 5px}
   #levelRows>div{grid-template-columns:18px minmax(0,1fr) repeat(3,30px)}
+}
+
+/* Let the form scroll when controls leave too little room for a list. */
+#cycleForm #cycleList,#rulesForm #ruleScroll{min-height:7rem}
+@media(max-height:500px){
+  nav,#feedback,main section{position:static}
+  #cycleForm,.ruleHead,.ruleFoot{padding:8px;gap:6px}
+  #cycleTitle,#rulesTitle{font-size:18px}
+  #cycleForm #cycleList,#rulesForm #ruleScroll{min-height:5rem;overscroll-behavior:auto}
 }

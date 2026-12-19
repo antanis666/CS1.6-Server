@@ -1,30 +1,25 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><title>Palangos Butu Ukis</title></head>
-<body bgcolor="#090d11" text="#dce4e9" link="#ffb000" vlink="#ffb000" alink="#ffe08a">
-<center>
-<table width="94%" cellpadding="13" cellspacing="0" border="1" bordercolor="#674814" bgcolor="#141a20">
-<tr><td align="center">
-<font face="Verdana,Arial" color="#ffb000" size="5"><b>PALANGOS BUTU UKIS</b></font><br>
-<font face="Arial" color="#9aa8b3" size="2">COUNTER-STRIKE 1.6 &nbsp; | &nbsp; SVEIKI ATVYKE!</font>
-</td></tr>
-<tr><td>
-<font face="Arial" color="#ffcf63" size="4"><b>Zaidejo vadovas</b></font><br><br>
-<b>Smagaus zaidimo! </b>Pasirink komanda, susirask varzova ir gerbk kitus zaidejus.
-<hr color="#35414a">
-<table width="100%" cellpadding="7" cellspacing="4" border="0">
-<tr><td width="50%" bgcolor="#202a32"><font color="#ffb000"><b>GREITOS KOMANDOS</b></font><br>
-/rtv &nbsp; Zemetapio balsavimas<br>
-/nextmap &nbsp; Kitas zemelapis<br>
-/rank &nbsp; Tavo reitingas<br>
-/top15 &nbsp; Geriausi zaidejai
-</td><td width="50%" bgcolor="#202a32"><font color="#ffb000"><b>ZAIDIMO PATARIMAI</b></font><br>
-Naudok komandos pokalbi ir dirbk kartu.<br>
-Pranes apie zaidejus per admina.<br>
-Zaide saziningai ir be izeidinejimu.
-</td></tr></table>
-<hr color="#35414a">
-<center><font color="#aebbc4" size="2">Parasyk <b>/help</b> pokalbyje komandu sarasui.<br>
-Gero zaidimo Palangos Butu Ukio serveryje!</font></center>
-</td></tr></table>
-</center>
-</body></html>
+<html><head><meta charset=utf-8><title>Palangos Butų Ūkis</title><style>
+body{margin:0;background:#111719;color:#e5e9e9;font:15px Arial}
+table{width:100%;border-collapse:collapse}
+td{font:15px/1.5 Arial;padding:5px 0}
+img{display:block;width:100%}
+h1{font:bold 26px Arial;margin:7px 0 12px}
+b,small{color:#ffb525}
+small{font:bold 11px Arial;letter-spacing:2px}
+p{color:#acbcbd;margin:14px 0 0}
+b{font: bold 15px monospace}
+@media(max-width:680px){body,td,b{font-size:12px}td{padding:2px 0}h1{font-size:19px;margin:4px 0}small{font-size:10px;letter-spacing:1px}p{margin-top:6px}}
+</style></head><body>
+<table><tr><td width="46%"><img src="resource/images/pbu.jpg" alt="Palangos Butų Ūkis"></td>
+<td style="padding:3%;background:#1b2428;border-left:3px solid #ffb525">
+<small>PALANGOS BUTŲ ŪKIS &nbsp; / &nbsp; CS 1.6</small>
+<h1>Sveikas atvykęs!</h1>
+Pasirink komandą ir pirmyn į kovą. Kirtiklį palik prie durų.
+<p><small>RAŠYK POKALBYJE</small></p>
+<table>
+<tr><td><b>/rtv</b></td><td>Siūlyk keisti žemėlapį</td></tr>
+<tr><td><b>nextmap&nbsp;</b></td><td>Kitas žemėlapis</td></tr>
+<tr><td><b>timeleft&nbsp;</b></td><td>Kiek liko laiko</td></tr>
+</table>
+<p>Žaisk sąžiningai ir gerbk kitus.</p>
+</td></tr></table></body></html>
