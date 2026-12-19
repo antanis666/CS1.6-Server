@@ -90,3 +90,34 @@ assert.equal(ruleControls.has('kills'),false)
 assert.equal($('#levels').hidden,true)
 assert.equal(ruleControls.get('respawn').value,'4')
 console.log('Administration view OK')`)
+
+// A server without a client ZIP must still advertise the game endpoint.
+;(async function testLive(){
+  const vm=require('node:vm')
+  const source=require('fs').readFileSync('live.js','utf8')
+  for(const hidden of [true,false]){
+    const elements={'#download':{hidden},tbody:{rows:[],replaceChildren(){},insertRow(){return {insertCell(){return {}}}}}}
+    const query=s=>elements[s]??={}
+    let copied, payload={online:true,timestamp:1000,seconds:150,address:''}
+    const context=vm.createContext({
+      document:{querySelector:query},location:{hostname:'cs.example.org',port:'8085'},
+      navigator:{clipboard:{writeText:async text=>{copied=text}}},
+      fetch:async()=>({ok:true,json:async()=>({...payload}),headers:{get:()=>new Date(1000000).toUTCString()}}),
+      setInterval(){},setTimeout(){},AbortSignal
+    })
+    vm.runInContext(source,context)
+    await new Promise(resolve=>setImmediate(resolve))
+    assert.equal(query('#address').textContent,'cs.example.org:27015')
+    assert.equal(query('#host').textContent,'cs.example.org:27015')
+    await query('button').onclick()
+    assert.equal(copied,'connect cs.example.org:27015')
+    payload.address='play.example.org:27016'
+    payload.timestamp=950
+    await vm.runInContext('refresh()',context)
+    assert.equal(query('#badge').textContent,'● OFFLINE')
+    assert.equal(query('code').textContent,'connect play.example.org:27016')
+    await query('button').onclick()
+    assert.equal(copied,'connect play.example.org:27016')
+  }
+  console.log('Live address and clipboard OK with and without ZIP')
+})()
