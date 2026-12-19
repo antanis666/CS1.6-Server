@@ -252,7 +252,7 @@ panelės konsolėje arba `./cs cmd "yb_show_latency 1"`.
 | `yb_show_latency 0` | Tuščias botų ping laukelis |
 | `yb_show_latency 2` | YaPB imituoja ping |
 | `sv_lan 1` | LAN su -nomaster |
-| `sv_lan 0` | Internetas su setmaster enable ir heartbeat |
+| `sv_lan 0` | Internetas be priverstinių registracijos komandų |
 
 Tinklo režimui keisti sustabdyk HLDS, palik panelę veikti, pasirink režimą
 ir vėl paleisk žaidimą. Terminale veikia ir `./cs cmd "sv_lan 0"`, kai HLDS

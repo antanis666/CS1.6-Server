@@ -65,6 +65,4 @@ def launch_args(map_name):
     if lan == "1":
         args += ["-nomaster"]
     args += ["+maxplayers", "16", "+sv_lan", lan, "+map", map_name]
-    if lan == "0":
-        args += ["+setmaster", "enable", "+heartbeat"]
     return args

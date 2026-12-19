@@ -94,6 +94,18 @@ Nekeisk naudotojo nustatymų, slaptažodžių ir ReUnion druskos automatiškai.
 Pradinė kopija naudoja LAN. Jei savininkas pasirinko interneto režimą,
 prieš žaidimo paleidimą vykdyk `docker compose exec -T panel ./cs sv_lan 0`
 arba pasirink „Internetas“ panelėje. Patikrink UDP 27015 iš išorinio tinklo.
+Versijoje 137298b NAS administratorius užfiksavo HLDS nutrūkimą (−11)
+paleidžiant su `sv_lan 0`, `+setmaster enable` ir `+heartbeat`. Šių dviejų
+komandų į paleidimo argumentus negrąžink. Jei NAS naudoja
+`panel-settings.py:/app/settings.py`, išsaugok failą ir palygink su nauju
+atvaizdu be prijungtų katalogų. Patikrink su
+`docker run --rm --network none --entrypoint cat cs16-pbu-panel:local /app/settings.py`.
+Veikiantis prijungtas failas uždengia atvaizdo kopiją. Nuimk tik šį
+prijungimą per suderintą pertrauką, jei visi reikalingi vietiniai pakeitimai
+išsaugoti. Perkurk tik panelės konteinerį naudodamas esamus Compose failus.
+Patikrink `sv_lan`, `status`, prisijungimą ir ar procesas išlieka aktyvus.
+Jei vėl nutrūksta, atkurk ankstesnį prijungimą ir atvaizdą.
+
 Panelė lieka 127.0.0.1:8765. HTTPS prisijungimui, tik jei to reikia, NAS
 šaknyje naudok `python3 csadmin.py setup` ir `python3 csadmin.py serve`.
 Paskyrą įveda administratorius. Patikrink --host, --lan, --vpn ir --port
