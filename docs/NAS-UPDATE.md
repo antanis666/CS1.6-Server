@@ -2,7 +2,7 @@
 
 Paketas skirtas esamam x86-64 NAS su server/ ir Compose. FastDL resursai nesikeitė.
 Išskleisk atskirai. Paketo kataloge vykdyk `sha256sum -c SHA256SUMS`.
-VERSION nurodo Git commitą. images.tar yra panel ir public su Windows ZIP.
+VERSION nurodo Git commitą. images.tar yra panel ir public be žaidimo kliento.
 Neplatink viso NAS paketo viešai.
 
 1. Išsaugok esamą Compose projektą, jo papildomus failus, .env, prijungtus
@@ -22,16 +22,16 @@ Neplatink viso NAS paketo viešai.
 4. Patikrink, ar seni CSS, JS ir settings.py prijungimai neuždengia naujų failų.
    Išsaugok vietinius pakeitimus. Negrąžink +heartbeat ar +setmaster enable.
    Jeigu tarpininkas pateikia statinius failus, atnaujink juos iš paketo ui/.
-   Palygink public.nginx su vietiniu, išsaugok vietines taisykles ir leisk ZIP bei SHA256 atsisiuntimą.
+   Palygink public.nginx su vietiniu, išsaugok vietines taisykles ir pašalink senus ZIP maršrutus bei talpyklos kopijas.
+   MOTD faile resource/images/pbu.jpg pakeisk absoliučiu viešos būsenos svetainės
+   adresu su /pbu.jpg. Jei viešo adreso nėra, pašalink nuotraukos lentelės langelį.
 5. Vykdyk `docker compose up -d --no-build --pull never --force-recreate --wait panel public`.
    Jei naudojamas cs16-admin-proxy, vykdyk `docker restart cs16-admin-proxy`.
    Palik panelę privačią LAN ir VPN. Jei prieš atnaujinimą žaidimas veikė,
    vykdyk `docker compose exec -T panel ./cs start`.
 6. Patikrink panelės prisijungimą, API, abu dialogus telefone, /live, /status ir
-   /files/CS16-PBU.zip pagal client.sha256. Žurnale patikrink amxx plugins,
-   PBU Modes 1.7 ir sv_lan. Su nauju klientu patikrink krovimo juostą ir MOTD.
-   Esamiems klientams nukopijuok client/cstrike/resource/images į jų cstrike/resource/.
-   Jei MOTD nuotrauka nerodoma, užfiksuok kliento versiją ir ekrano vaizdą.
+   /pbu.jpg. Senas /files/CS16-PBU.zip turi grąžinti 404. Patikrink MOTD,
+   amxx plugins, PBU Modes 1.7 ir sv_lan.
 7. Jei nepavyko, sustabdyk žaidimą, grąžink išsaugotus failus, ankstesnes
    atvaizdų žymas ir Compose nustatymus. Perkurk tas pačias dvi paslaugas,
    perkrauk tarpininką ir atkurk ankstesnę žaidimo būseną. Nenaudok down -v.

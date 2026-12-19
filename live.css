@@ -29,9 +29,3 @@ code{font-size:14px;color:#e6edf3;text-transform:none;letter-spacing:0;user-sele
 button{background:#f0a020;color:#1a1300;border:0;border-radius:8px;padding:9px 14px;font:bold 12px monospace;cursor:pointer}
 footer{margin-top:14px;color:#8b98a5;font-size:11px;flex-wrap:wrap}
 @media(max-width:520px){body{padding:7px}article{padding:12px}.grid{gap:6px}.grid div{padding:10px 7px}#players,#clock{font-size:16px}h1{font-size:21px}header{font-size:15px}td{font-size:12px}}
-#download{margin-top:16px;text-align:center}
-#download a{color:#a7b6c8;font-size:12px}
-#download .client{display:block;color:#1a1300;background:#f0a020;border-radius:8px;font-weight:bold;font-size:15px;text-decoration:none;padding:13px}
-#download .client:hover{background:#ffb942}
-#download p{margin:10px 0 6px;line-height:1.55}
-#download code{white-space:normal;font-size:13px}

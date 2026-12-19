@@ -13,16 +13,11 @@ http {
     fastcgi_temp_path /tmp/fastcgi;
     uwsgi_temp_path /tmp/uwsgi;
     scgi_temp_path /tmp/scgi;
-    map $uri $attachment {
-        default "";
-        /files/CS16-PBU.zip 'attachment; filename="CS16-PBU.zip"';
-    }
     server {
         listen 8085;
         root /srv/site;
         add_header X-Content-Type-Options nosniff always;
         add_header Content-Security-Policy "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'" always;
-        add_header Content-Disposition $attachment;
         add_header Cache-Control "no-cache" always;
         location = / { rewrite ^ /live last; }
         location = /live { alias /srv/site/live.html; default_type text/html; }
@@ -39,8 +34,7 @@ http {
             default_type application/json;
             return 200 '{"online":false,"playerlist":[]}';
         }
-        location = /files/CS16-PBU.zip { max_ranges 1; }
-        location = /files/CS16-PBU.zip.sha256 { default_type text/plain; }
+        location = /pbu.jpg {}
         location / { return 404; }
     }
 }

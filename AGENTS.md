@@ -69,9 +69,7 @@ docker compose exec -T panel ./cs start
 setup.sh naudok tik tuščiam diegimui. Jis iš seed/ sukuria rašomas server/
 ir downloads/maps/ kopijas, sugeneruoja ReUnion druską. Esamame projekte šį
 žingsnį praleisk. Jei trūksta bazinių atvaizdų, statybai reikės interneto.
-Klientas neprivalomas. Jei savininkas jo pageidauja vietiniame pakete,
-prieš statybą įdėk jo ZIP į downloads/CS16-PBU.zip. Be ZIP atsisiuntimo
-skiltis paslėpta. Prisijungimo nuoroda rodoma vietiniuose panelės žurnaluose.
+Prisijungimo nuoroda rodoma vietiniuose panelės žurnaluose.
 
 Norėdamas sukurti perkeliamą paketą, po kodo commit paleisk
 `./offline/snapshot.sh`, tada `./offline/package.sh --check`. Kai ši main
@@ -150,7 +148,7 @@ Tai tik konfigūracijos kopija. Suderinęs pertrauką, sustabdyk žaidimą su
 `docker compose --profile fastdl down`. Atskirai išsaugok server/ ir backups/.
 Atkurdamas naudok ankstesnį paketą ir jo duomenų kopiją atskirame kataloge.
 
-Python ir UI keitimams perkurk panel, svetainės ar ZIP keitimams public,
+Python ir UI keitimams perkurk panel, svetainės keitimams public,
 žemėlapiams ir garsams fastdl. AMXX šaltinius reikia sukompiliuoti pagal
 docs/ARCHITECTURE.md ir įdiegti į veikiančio serverio katalogą. Naujiems
 diegimams skirti pakeitimai turi atsirasti ir seed/ kopijoje. Niekada

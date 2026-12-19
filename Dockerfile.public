@@ -1,16 +1,6 @@
-FROM nginx:alpine AS site
-WORKDIR /input
-COPY live.html live.css live.js ./
-COPY downloads/ downloads/
-RUN set -eu; mkdir -p /srv/site/files; cp live.html live.css live.js /srv/site/; \
-    if [ -f downloads/CS16-PBU.zip ]; then \
-      cp downloads/CS16-PBU.zip /srv/site/files/; \
-      cd /srv/site/files; chmod 644 CS16-PBU.zip; \
-      sha256sum CS16-PBU.zip > CS16-PBU.zip.sha256; \
-      sed -i 's/<section id="download" hidden>/<section id="download">/' ../live.html; \
-    fi
 FROM nginx:alpine
-COPY --from=site /srv/site/ /srv/site/
+COPY live.html live.css live.js /srv/site/
+COPY client/resource/images/pbu.jpg /srv/site/pbu.jpg
 COPY public.nginx /etc/nginx/nginx.conf
 RUN nginx -t
 USER nginx

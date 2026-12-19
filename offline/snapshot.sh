@@ -7,7 +7,6 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git archive HEAD | tar -xf - -C "$work"
 files=(server downloads/maps)
-if [[ -f downloads/CS16-PBU.zip ]]; then files+=(downloads/CS16-PBU.zip); fi
 tar --exclude=logs --exclude=cl_dlls --exclude=steamapps --exclude='*.ztmp' --exclude='*.log' \
     --exclude='*.dem' --exclude='*.dmp' --exclude='csstats.dat' --exclude='pbu_*.txt.tmp' \
     --exclude='*/data/pbu_*' --exclude='pbu_bans.ini' --exclude=banned.cfg --exclude=listip.cfg \

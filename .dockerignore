@@ -24,7 +24,6 @@ downloads/**
 !Dockerfile.public
 !Dockerfile.fastdl
 !public.nginx
-!downloads/CS16-PBU.zip
 !server/cstrike/maps/*.bsp
 !server/cstrike/maps/fy_pool_day.res
 !server/cstrike/sound/ambience/sprayer.wav
