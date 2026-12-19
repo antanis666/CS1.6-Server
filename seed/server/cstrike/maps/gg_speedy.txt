@@ -1,0 +1,18 @@
+gg_speedy
+
+
+Credits :
+---------
+
+Map      : S3B
+Textures : Valve, S3B and textures from fy_a3apt_fix2
+
+
+by S3B - http://www.clubcs.org/
+
+
+
+
+
+
+

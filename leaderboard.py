@@ -1,6 +1,6 @@
 """Aggregate completed GoldSrc kill events from local game logs."""
 from collections import Counter
-from functools import lru_cache
+from threading import Lock
 from pathlib import Path
 import re
 
@@ -9,8 +9,7 @@ KILL = re.compile(r'^L (\d\d/\d\d/\d{4}) - (\d\d:\d\d:\d\d): ' + PLAYER +
                   ' killed ' + PLAYER + r' with "([^"]+)"')
 
 
-@lru_cache(maxsize=256)
-def parse(path, modified, size):
+def parse(path):
     kills, deaths, weapons = Counter(), Counter(), Counter()
     latest = ''
     with path.open(encoding='utf-8', errors='replace') as stream:
@@ -27,15 +26,34 @@ def parse(path, modified, size):
     return kills, deaths, weapons, latest
 
 
+# Keep only the latest version of each log in the current directory.
+_cache = {}
+_lock = Lock()
+
+
+def summaries(folder):
+    global _cache
+    current = {}
+    with _lock:
+        for path in folder.absolute().glob('L*.log'):
+            try:
+                stat = path.stat()
+                version = (stat.st_dev, stat.st_ino, stat.st_mtime_ns,
+                           stat.st_ctime_ns, stat.st_size)
+                entry = _cache.get(path)
+                if entry is None or entry[0] != version:
+                    entry = version, parse(path)
+                current[path] = entry
+            except FileNotFoundError:
+                continue  # Rotated during the scan.
+        _cache = current
+    return current.values()
+
+
 def leaderboard(folder=Path('server/cstrike/logs')):
     kills, deaths, weapons = Counter(), Counter(), Counter()
     latest = ''
-    for path in folder.glob('L*.log'):
-        try:
-            stat = path.stat()
-            k, d, w, date = parse(path, stat.st_mtime_ns, stat.st_size)
-        except FileNotFoundError:
-            continue
+    for _, (k, d, w, date) in summaries(folder):
         kills.update(k)
         deaths.update(d)
         weapons.update(w)

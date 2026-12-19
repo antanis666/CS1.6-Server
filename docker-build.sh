@@ -32,6 +32,7 @@ mkdir -p .run backups public-state
 "${compose[@]}" run --rm --no-deps panel ./cs check
 # Compare every packaged file with the host without publishing any ports.
 (
+  sed 's|  |  cstrike/|' config/gg.sha256
   cd server
   sha256sum cstrike/maps/*.bsp cstrike/maps/fy_pool_day.res cstrike/sound/ambience/sprayer.wav cstrike/sound/AQS/*.wav
 ) | "${compose[@]}" run --rm -T --no-deps --entrypoint sh fastdl -c 'cd /usr/share/nginx/html && sha256sum -c -'

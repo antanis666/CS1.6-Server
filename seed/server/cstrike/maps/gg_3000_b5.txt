@@ -1,0 +1,9 @@
+gg_$3000$ (Beta5) - map GunGame
+gg_$3000$_b5.bsp is © 24/03/08 by Calou (pascal.poulain@tele2.fr)
+Respawn points/Slots : 32
+________________________________________________
+pas besoin de parametrer le fichier spawn.cfg les players sont
+deja placé dans la map
+
+
+[Press FIRE to continue]

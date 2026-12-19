@@ -1,6 +1,7 @@
 const assert=require('node:assert')
 class El{
  setAttribute(){}
+ querySelectorAll(){return this.children.slice(1)}
  constructor(){this.classList={toggle(){}};this.children=[];this.dataset={};this.value=''}
  append(el){this.children.push(el); this.firstChild=this.children[0]}
  add(el){this.append(el)}
@@ -56,17 +57,36 @@ console.log('Performance view OK')
 })()`)
 
 El.prototype.elements=[]
-const adminData={active:true,profile:'classic',players:[{uid:'4',name:'Player',kind:'IP',muted:false,team:'CT'}],
+const adminData={active:true,installed:['de_dust2','gg_minidust2'],cycles:{gg:['gg_minidust2']},profile:'classic',players:[{uid:'4',name:'Player',kind:'IP',muted:false,team:'CT'}],
  chat:['Hi'],bans:[],plugins:{pbu_names:true},total:32,missing:['fy_snow'],bots:{yb_quota_mode:'fill',yb_quota:'10'},language:'lt'}
 eval(`const $=document.querySelector
 ${require('fs').readFileSync('admin.js','utf8')}
 renderAdmin(adminData)
 assert.equal($('#profiles').length,6)
+assert.equal($('#profiles').children[4].children.at(-1).textContent,'Žemėlapiai (1)')
 assert.equal($('#roster').length,1)
 assert.equal($('#roster').firstChild.length,5)
 assert.equal($('#botOptions').length,7)
 assert.equal($('#chatLog').textContent,'Hi')
 assert($('#graphReport').textContent.includes('fy_snow'))
 renderAdmin({...adminData,active:false,players:[]})
-assert.equal($('#profiles').children.at(-1).disabled,false)
+assert.equal($('#profiles').children.at(-1).firstChild.disabled,false)
+$('#rulesDialog').showModal=()=>{}
+adminState.fields={
+ immunity:{group:'Common',label:'Protection',modes:'dm gg',default:2},
+ respawn:{group:'Common',label:'Spawn',modes:'dm gg',default:2},
+ kills:{group:'GG',label:'Kills',modes:'gg',default:1},
+ nextmap:{group:'GG',label:'Next',modes:'gg',min:0,options:['Repeat','Next'],default:1}}
+adminState.weapons=adminState.defaultLevels=['usp','knife']
+openRules('gg',{immunity:0,respawn:5,kills:4})
+assert.equal(ruleControls.get('kills').value,'4')
+assert.equal(ruleControls.get('immunity').value,'0')
+assert.equal(ruleControls.get('nextmap').value,'1')
+assert.equal($('#levelRows').children.length,2)
+$('#levelAdd').onclick()
+assert.equal(weaponOrder.length,3)
+openRules('dm',{immunity:3,respawn:4})
+assert.equal(ruleControls.has('kills'),false)
+assert.equal($('#levels').hidden,true)
+assert.equal(ruleControls.get('respawn').value,'4')
 console.log('Administration view OK')`)

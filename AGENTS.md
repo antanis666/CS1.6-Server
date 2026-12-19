@@ -5,6 +5,24 @@ tai paruoštas autonominis paketas. Jei yra seed/ ir offline/, tai Git projektas
 Veikiančio serverio konfigūracija yra server/cstrike/. Prieš keisdamas ją
 patikrink, ar vyksta žaidimas. Nestabdyk aktyvios sesijos be suderintos pertraukos.
 
+## Ką gauna Docker administratorius
+
+Šis vadovas yra ir panelės atvaizde, faile `/app/AGENTS.md`. Diegimo komandas
+vykdyk pagrindiniame kompiuteryje iš katalogo su compose.yaml. Vien images.tar
+nepakanka. Reikia ir server.tar arba jau paruošto server/ su to paties leidimo
+įskiepiais bei žemėlapiais. Jei trūksta komplekto, nenaudok tuščio server/ tomo.
+
+| Compose paslauga | Atvaizdas | Paskirtis |
+|---|---|---|
+| panel | cs16-pbu-panel:local | Per host tinklą paleidžia HLDS ir vietinę valdymo panelę. Tomai server/, backups/, public-state/ ir .run/ turi būti rašomi UID ir GID, nurodytiems Compose. |
+| public | cs16-pbu-public:local | Skaito public-state/ ir pateikia tik viešą būseną. |
+| fastdl | cs16-pbu-fastdl:local | Teikia žemėlapius, tekstūras, modelius ir garsus. Įjungia Compose profilis fastdl. |
+
+Atnaujinant užsirašyk esamus image ID, nes docker load gali perkelti :local
+žymas. Kartu su server/ išsaugok ankstesnius atvaizdus arba turėk ankstesnį
+patikrintą paketą. Nenaudok docker compose down -v. Nekelk .run/key, .csadmin/,
+žurnalų ar administratoriaus nuorodos į viešą atsakymą.
+
 ## 1. Pradinė diagnostika
 
 Naudok x86-64 Linux su 32 bitų programų palaikymu, Bash, GNU tar, coreutils,
@@ -45,7 +63,7 @@ node test_ui.cjs
 ./docker-build.sh
 export CS_UID=$(id -u) CS_GID=$(id -g)
 docker compose --profile fastdl up -d --no-build --wait
-docker compose exec -T panel ./cs start de_dust2
+docker compose exec -T panel ./cs start
 ```
 
 setup.sh naudok tik tuščiam diegimui. Jis iš seed/ sukuria rašomas server/
@@ -61,6 +79,36 @@ versija jau įkelta į origin/main, vykdyk `./offline/package.sh`.
 Rezultatas yra dist/CS16-Server-Offline.tar.gz. Po naujo commit arba
 serverio turinio pakeitimo iš naujo sukurk momentinę kopiją.
 
+## 3a. Atnaujinimas ir profilių patikra
+
+Švariame autonominiame pakete pirmiausia naudok `./start.sh --no-game`.
+Esamo server/ šis skriptas nekeičia. Vien panelės atvaizdo atnaujinimas
+neatnaujins AMXX. Esamoje Git kopijoje per pertrauką, sustabdęs žaidimą
+ir padaręs kopiją pagal 5 skyrių, paleisk `./cs update-modes`. Tikrink ir
+pbu_admin.amxx versiją. Jei ji sena, įdiek ją pagal docs/ARCHITECTURE.md.
+Atnaujinant iš autonominio paketo pirmiausia išskleisk naują server.tar
+atskirai. Sulygink pbu_modes, pbu_rtv ir pbu_admin įskiepius ir jų šaltinius,
+trūkstamus pbu_*.txt sąrašus, configs/dm_spawns ir FastDL resursus.
+Nekeisk naudotojo nustatymų, slaptažodžių ir ReUnion druskos automatiškai.
+
+Pradinė kopija naudoja LAN. Jei savininkas pasirinko interneto režimą,
+prieš žaidimo paleidimą vykdyk `docker compose exec -T panel ./cs sv_lan 0`
+arba pasirink „Internetas“ panelėje. Patikrink UDP 27015 iš išorinio tinklo.
+Panelė lieka 127.0.0.1:8765. HTTPS prisijungimui, tik jei to reikia, NAS
+šaknyje naudok `python3 csadmin.py setup` ir `python3 csadmin.py serve`.
+Paskyrą įveda administratorius. Patikrink --host, --lan, --vpn ir --port
+pagal vietinį tinklą. Sertifikato atspaudą palygink su administratoriaus
+terminalu. Nesiųsk privataus rakto. Rust procesas yra papildomas, įjungiamas
+pagal README.md per compose.monitor.yaml, jei pateiktas jo vykdomasis failas.
+
+Paleisk `docker compose exec -T panel ./cs start` be žemėlapio argumento,
+kad būtų naudojamas aktyvaus profilio pirmas žemėlapis. Per bandomąją sesiją
+patikrink „PBU Modes 1.6“, „PBU Rock the Vote 1.1“ ir „PBU Admin 1.2“.
+GunGame turi 39 žemėlapius, lygio HUD, garsą ir po pergalės pagal nutylėjimą
+keičia žemėlapį. Atsitiktinis atgimimas taikomas tik DM. RTV sąraše turi būti
+tik profilio žemėlapiai, išskyrus dabartinį. Testuodamas nekeisk profilio
+vykstant žaidimui. FastDL patikrink ir su /cstrike/maps/gg_minidust2.bsp.
+
 ## 4. Patikra ir gedimų paieška
 
 ```bash
@@ -71,7 +119,8 @@ docker compose exec -T panel ./cs cmd "meta list"
 docker compose exec -T panel ./cs cmd "amxx plugins"
 docker compose exec -T panel ./cs cmd "yb list"
 ./check-public.sh
-curl -fsSI http://127.0.0.1:8080/cstrike/maps/fy_pool_day.bsp
+port=$(docker compose --profile fastdl port fastdl 80 | head -1)
+curl -fsSI "http://127.0.0.1:${port##*:}/cstrike/maps/gg_minidust2.bsp"
 ```
 
 Komandų atsakymus skaityk privačioje panelėje. Panelės sveikatos patikra

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="/style.css">
 <script defer src="/ui.js"></script>
 <script defer src="/admin.js"></script>
-<header><b>CS <em>1.6</em></b><small id="mode">LAN &nbsp; / &nbsp; UDP 27015</small><strong id="state">Jungiamasi…</strong></header>
+<header><b>CS <em>1.6</em></b><small id="mode">LAN &nbsp; / &nbsp; UDP 27015</small><strong id="state">Jungiamasi…</strong><button id="signOut" hidden>Atsijungti</button></header>
 <nav><button id="now" aria-pressed="false">Būsena</button><button id="manage" aria-pressed="true">Valdymas</button><button id="ranking" aria-pressed="false">Statistika</button><button id="performance" aria-pressed="false">Našumas</button><button id="adminTab" aria-pressed="false">Administravimas</button></nav>
 <iframe id="live" title="Serverio būsena" src="/live" hidden></iframe>
 <section id="perf" hidden>
@@ -83,6 +83,38 @@
 <div id="feedback" role="status"></div>
 <h2>Žaidimo profilis</h2>
 <div id="profiles"></div>
+<dialog id="cycleDialog" aria-labelledby="cycleTitle">
+<form id="cycleForm">
+<h1 id="cycleTitle"></h1>
+<label>Pradinis žemėlapis<select id="cycleStart" required></select></label>
+<input id="cycleFilter" type="search" aria-label="Ieškoti žemėlapio" placeholder="Ieškoti žemėlapio…">
+<div id="cycleList"></div>
+<div id="cycleCount" role="status"></div>
+<p>RTV ir žaidimo meniu atsinaujins įkėlus kitą žemėlapį.</p>
+<div><button type="submit" id="cycleSave">Išsaugoti</button> <button type="button" id="cycleCancel">Atšaukti</button></div>
+</form></dialog>
+<dialog id="rulesDialog" aria-labelledby="rulesTitle">
+<form id="rulesForm">
+<div class="ruleHead">
+<h1 id="rulesTitle"></h1><span id="ruleCount"></span>
+<input id="rulesSearch" type="search" placeholder="Ieškoti taisyklės arba komandos…" aria-label="Ieškoti taisyklės">
+</div>
+<div id="ruleScroll">
+<p>„Kaip serveryje“ palieka bendrą nustatymą. Išvalyk neprivalomą skaičių, kad vėl galiotų serverio reikšmė.</p>
+<div id="ruleGroups"></div>
+<details id="levels"><summary id="levelTitle"></summary>
+<p>Pasirink 1–32 lygius. Paskutinis ginklas lemia pergalę. Jei profilyje tik vienas žemėlapis, partija kartojama.</p>
+<div id="levelRows"></div><button id="levelAdd" type="button">+ Pridėti lygį</button>
+</details>
+</div>
+<div class="ruleFoot">
+<div id="rulesHelp" role="alert"></div>
+<p>Taisyklės įsigalios kitą kartą įkėlus žemėlapį.</p>
+<button type="button" id="resetRules">Atkurti numatytas</button>
+<button type="button" id="cancelRules">Atšaukti</button>
+<button type="submit">Išsaugoti</button>
+</div>
+</form></dialog>
 <dialog id="privateDialog"><form id="privateForm"><label>Privataus serverio slaptažodis
 <input type="password" id="privateKey" autocomplete="new-password" pattern="[A-Za-z0-9._\-]{8,30}" required placeholder="8–30 simbolių"></label>
 <button type="submit">Išsaugoti</button><button type="button" id="dismiss">Atšaukti</button></form>
@@ -106,7 +138,7 @@
 <p id="graphReport"></p>
 <input id="bsp" type="file" accept=".bsp" aria-label="Pasirink BSP">
 <button id="uploadMap">Įkelti žemėlapį</button>
-<p>Tik patikimi GoldSrc .bsp iki 32 MiB. Papildomi resursai neįkeliami. Nauji meniu įsigalioja pakeitus žemėlapį.</p>
+<p>Tik patikimi GoldSrc .bsp iki 32 MiB. Papildomi resursai neįkeliami. Įkeltą žemėlapį priskirk profiliui per „Žemėlapiai“.</p>
 <h2>AMXX įskiepiai</h2><p>Pasirinkimas įsigalioja nuo kito žemėlapio.</p><div id="extensions"></div>
 </div>
 </div>

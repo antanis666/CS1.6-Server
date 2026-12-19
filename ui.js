@@ -1,16 +1,26 @@
 const $ = s => document.querySelector(s)
 const log = $('#log'), select = $('aside select'), input = $('input')
-if (location.hash) {
+const signedIn = !$('#signOut').hidden && location.protocol==='https:'
+if (signedIn) {
+  delete sessionStorage.keyCS
+  $('#signOut').onclick=async()=>{
+    const result=await fetch('/logout',{method:'POST'})
+    if(result.ok)location.replace('/login')
+    else $('#error').textContent='Nepavyko atsijungti.'
+  }
+}
+if (!signedIn && location.hash) {
   sessionStorage.keyCS = location.hash.slice(1)
   history.replaceState(null, '', '/')
 }
-let active = false, seq = 0
+let active = false, seq = 0, lastCycle, lastProfile
 async function api(op='state', arg='') {
   const request = ++seq
   try {
     const response = await fetch('/api', {method:'POST',
       headers:{Authorization:'Bearer '+sessionStorage.keyCS},
       body:JSON.stringify({op,arg})})
+    if (response.status===401 && signedIn) return location.replace('/login')
     const data = await response.json()
     if (data.error) throw Error(data.error)
     if (request !== seq && op === 'state') return
@@ -31,11 +41,13 @@ async function api(op='state', arg='') {
     }
     $('#state').textContent = active ? '● Veikia' : '○ Sustabdytas'
     $('#state').classList.toggle('on',active)
-    if (!select.length || select.length!==data.maps.length) {
-      const previous = select.value
+    if (lastProfile!==data.profile || lastCycle!==JSON.stringify(data.maps)) {
+      const previous = lastProfile===data.profile ? select.value : null
+      lastProfile=data.profile
+      lastCycle=JSON.stringify(data.maps)
       if(select.length){ select.length=0; for(const item of ballot) item.length=1 }
       for (const map of data.maps) for (const menu of [select,...ballot]) menu.add(new Option(map,map))
-      select.value = data.maps.includes(previous)?previous:({small:'fy_pool_day',awp:'awp_india',gg:'fy_iceworld'}[data.profile]||'de_dust2')
+      select.value = data.maps.includes(previous)?previous:(data.maps[0]||'')
     }
     $('#go').textContent = active ? 'Keisti žemėlapį' : 'Paleisti serverį'
     document.querySelectorAll('[data-cmd], #voteStart, #stop, main form button, main input').forEach(el=>el.disabled=!active)
@@ -245,6 +257,10 @@ async function loadPerformance(){
     const data=await response.json()
     if(!response.ok || !data.history) throw Error()
     $('#perfTime').textContent=data.active?'Atnaujinta '+new Date().toLocaleTimeString('lt-LT'):'Serveris sustabdytas'
+    if(data.rust){
+      const r=data.rust
+      $('#perfTime').textContent+=' · Rust · Matavimų '+r.samples+' · Matavimų su FPS kritimu '+r.drops+' · RAM pikas '+r.peak_mib+' MiB'
+    }
     for(const [key,unit] of [['fps',''],['cpu',' %'],['ram',' MiB']])
       $('#p'+key).textContent=data[key]==null?'—':data[key]+unit
     const t=data.uptime

@@ -1,7 +1,14 @@
 FROM nginx:alpine
 RUN rm -f /usr/share/nginx/html/index.html /usr/share/nginx/html/50x.html
 WORKDIR /usr/share/nginx/html/cstrike
-COPY server/cstrike/maps/*.bsp server/cstrike/maps/fy_pool_day.res maps/
+COPY server/cstrike/maps/*.bsp server/cstrike/maps/fy_pool_day.res server/cstrike/maps/gg_*.res server/cstrike/maps/gg_*.txt server/cstrike/maps/gg_*.nav maps/
 COPY server/cstrike/sound/ambience/sprayer.wav sound/ambience/
 COPY server/cstrike/sound/AQS/*.wav sound/AQS/
-RUN chmod 644 maps/* sound/ambience/* sound/AQS/*
+COPY server/cstrike/sound/ambience/anubis/fire.wav sound/ambience/anubis/
+COPY server/cstrike/sound/simpsons_start.wav sound/
+COPY server/cstrike/models/medion/big_anubis.mdl models/medion/
+COPY server/cstrike/models/palmtree1.mdl models/
+COPY server/cstrike/sprites/glow01.spr server/cstrike/sprites/jx0firesmall.spr sprites/
+COPY server/cstrike/css.wad server/cstrike/jos.wad server/cstrike/textures5.wad server/cstrike/marioworldmt.wad server/cstrike/zhlt.wad ./
+COPY server/cstrike/gfx/env/*.tga gfx/env/
+RUN find . -type f -exec chmod 644 {} +

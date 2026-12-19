@@ -2,7 +2,7 @@
 import errno
 import management
 import time
-from performance import Monitor
+from performance import Monitor, RustMonitor
 from settings import OPTIONS, launch_args, read_settings, save_setting
 
 from leaderboard import leaderboard
@@ -23,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 monitor = Monitor()
+worker = None
 HOST = "127.0.0.1"
 PORT = 8765
 ADDRESS = f"{HOST}:{PORT}"
@@ -34,10 +35,20 @@ console = None
 
 def maps():
     return sorted(p.stem for p in Path("server/cstrike/maps").glob("*.bsp")
-                  if re.fullmatch(r"[a-zA-Z0-9_-]+", p.stem))
+                  if re.fullmatch(r"[a-zA-Z0-9_-]{1,31}", p.stem))
+
+
+def profile_maps():
+    return management.cycle(management.mode(), maps())
 
 
 def sync_maps():
+    code = management.mode()
+    if management.cycle_path(code).exists() or (Path('config') / f'pbu_{code}.txt').exists():
+        names = profile_maps()
+        if names:
+            management.sync_cycle(code,names)
+        return
     path = Path("server/cstrike/addons/amxmodx/configs/maps.ini")
     if not path.parent.is_dir():
         return
@@ -78,7 +89,15 @@ def command(value):
     os.write(console, (value + "\n").encode())
 
 
+def close_worker():
+    global worker
+    if worker:
+        worker.close()
+        worker = None
+
+
 def stop():
+    close_worker()
     if running():
         try:
             command("quit")
@@ -97,18 +116,21 @@ def action(op, arg):
     if op == "manage":
         return management.handle(arg,running(),command,maps())
     if op == "performance":
-        return monitor.report(running())
+        report = monitor.report(running())
+        report["rust"] = worker.summary() if worker and report["active"] else None
+        return report
     if op == "stats":
         return leaderboard()
     if op == "start":
         if running():
             raise ValueError("Serveris jau veikia")
         profile = management.mode()
-        arg = arg or management.PROFILES.get(profile,"de_dust2")
-        if profile=="small" and arg not in (management.GAME/"pbu_small.txt").read_text().split():
-            arg = management.PROFILES[profile]
-        if arg not in maps():
-            raise ValueError("Nėra tokio žemėlapio")
+        names = profile_maps()
+        if not names:
+            raise ValueError("Profilis neturi įdiegtų žemėlapių")
+        arg = arg or names[0]
+        if arg not in names:
+            raise ValueError("Žemėlapis nepriklauso aktyviam profiliui")
         subprocess.run(["./cs", "check"], check=True, stdout=subprocess.DEVNULL)
         sync_maps()
         master, slave = pty.openpty()
@@ -123,6 +145,7 @@ def action(op, arg):
             raise
         finally:
             os.close(slave)
+        close_worker()
         monitor = Monitor()
         console = master
         logs.append(f"HLDS • {arg}")
@@ -136,6 +159,11 @@ def action(op, arg):
         if running():
             command(f"{op} {arg}")
     elif op == "cmd":
+        parts = arg.split()
+        if parts and parts[0].lower() in ('changelevel','amx_map','amx_votemap','map'):
+            allowed = profile_maps()
+            if len(parts)<2 or any(name not in allowed for name in parts[1:]):
+                raise ValueError("Žemėlapis nepriklauso aktyviam profiliui")
         names_cmd = re.fullmatch(r'(?i)\s*pbu_bot_names(?:\s+"?(\w+)"?)?\s*',arg)
         if names_cmd:
             if names_cmd[1]:
@@ -150,14 +178,16 @@ def action(op, arg):
         logs.append(subprocess.check_output(["./cs", "backup"], text=True).strip())
     elif op != "state":
         raise ValueError("Nežinomas veiksmas")
-    return dict(active=running(), profile=management.mode(), settings=read_settings(), maps=maps(), lines=list(logs)[-180:])
+    return dict(active=running(), profile=management.mode(), settings=read_settings(), maps=profile_maps(), lines=list(logs)[-180:])
 
 
 class PanelServer(HTTPServer):
     next_sample = 0
     next_export = 0
+    next_worker = 0
 
     def service_actions(self):
+        global worker
         now = time.monotonic()
         if now >= self.next_export:
             self.next_export = now + 2
@@ -166,9 +196,25 @@ class PanelServer(HTTPServer):
             except OSError as exc:
                 self.next_export = now + 60
                 logs.append(f"Būsenos eksportas nepavyko: {exc}")
-        if now >= self.next_sample and running():
+        if not running():
+            self.next_worker = 0
+            close_worker()
+            return
+        if now >= self.next_sample:
             self.next_sample = now + 1
             monitor.sample(process.pid)
+            try:
+                if worker is None and now >= self.next_worker:
+                    if Path("monitor/target/release/cs16-monitor").is_file():
+                        worker = RustMonitor()
+                    else:
+                        self.next_worker = now + 30
+                if worker:
+                    worker.send(monitor)
+            except OSError as exc:
+                logs.append(f"cs16-monitor neveikia: {exc}")
+                close_worker()
+                self.next_worker = now + 30
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -213,9 +259,8 @@ class Handler(BaseHTTPRequestHandler):
                 if len(blob)!=size:
                     raise ValueError("Nebaigtas įkėlimas")
                 management.upload(self.headers.get("X-Map",""),blob)
-                sync_maps()
                 return self.reply(b'{"ok":true}')
-            if not 0 < size <= 2048:
+            if not 0 < size <= 16384:
                 raise ValueError("Netinkamas dydis")
             data = json.loads(self.rfile.read(size))
             result = action(data["op"], data.get("arg", ""))

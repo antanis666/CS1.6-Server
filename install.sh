@@ -151,8 +151,13 @@ install -D -m 0644 "$ROOT/server.cfg" "$SERVER_DIR/cstrike/server.cfg"
 AMXX="$SERVER_DIR/cstrike/addons/amxmodx"
 install -Dm644 "$ROOT/config/lt_names.cfg" "$SERVER_DIR/cstrike/addons/yapb/conf/lang/lt_names.cfg"
 install -m644 "$ROOT/config/lt_chat.cfg" "$SERVER_DIR/cstrike/addons/yapb/conf/lang/en_chat.cfg"
-install -m644 "$ROOT/config/pbu_small.txt" "$SERVER_DIR/cstrike/"
+install -m644 "$ROOT/config"/pbu_*.txt "$SERVER_DIR/cstrike/"
+while read -r hash path; do
+  install -Dm644 "$ROOT/seed/server/cstrike/$path" "$SERVER_DIR/cstrike/$path"
+done < "$ROOT/config/gg.sha256"
 sed -i -e 's/^yb_quota_mode .*/yb_quota_mode "fill"/' -e 's/^yb_quota .*/yb_quota "10"/' -e 's/^yb_difficulty_auto .*/yb_difficulty_auto "1"/' "$SERVER_DIR/cstrike/addons/yapb/conf/yapb.cfg"
+mkdir -p "$AMXX/configs/dm_spawns"
+install -m644 "$ROOT/seed/server/cstrike/addons/amxmodx/configs/dm_spawns/"*.ini "$AMXX/configs/dm_spawns/"
 for plugin in pbu_names pbu_modes pbu_admin pbu_rtv pbu_status pbu_perf; do
   install -m644 "$ROOT/plugins/$plugin.sma" "$AMXX/scripting/"
   (

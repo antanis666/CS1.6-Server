@@ -1,0 +1,9 @@
+gfx/env/anubisbk.tga
+gfx/env/anubisdn.tga
+gfx/env/anubisft.tga
+gfx/env/anubislf.tga
+gfx/env/anubisrt.tga
+gfx/env/anubisup.tga
+models/medion/big_anubis.mdl
+sound/ambience/anubis/fire.wav
+sprites/jx0firesmall.spr

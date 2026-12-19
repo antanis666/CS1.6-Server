@@ -1,0 +1,2 @@
+# Preserve original map credits, legacy encoding and CRLF for FastDL hashes.
+seed/server/cstrike/maps/gg_*.txt binary

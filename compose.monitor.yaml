@@ -1,0 +1,9 @@
+services:
+  panel:
+    volumes:
+      - type: bind
+        source: ./monitor/target/release/cs16-monitor
+        target: /app/monitor/target/release/cs16-monitor
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,4 +1,5 @@
 """Private HLDS process and game telemetry. Keep ten minutes in memory."""
+from functools import lru_cache
 import os
 import re
 import time
@@ -11,16 +12,23 @@ SNAP = AMXX / "data/pbu_perf.txt"
 ERROR = re.compile(r"\b(error|exception|fatal|failed|invalid native|bad load|debug)\b|\[AMXX\]", re.I)
 
 
+@lru_cache(maxsize=32)
+def _error_tail(path, inode, modified, changed, size):
+    with path.open("rb") as f:
+        f.seek(max(0, size - 65536))
+        lines = f.read(65536).decode(errors="replace").splitlines()
+    return [f"{path.name}  {line[:400]}" for line in lines
+            if path.name.lower().startswith("error") or ERROR.search(line)][-30:]
+
+
 def errors(folder=AMXX / "logs"):
     lines = []
     try:
-        paths = sorted(folder.glob("*.log"), key=lambda p: p.stat().st_mtime)
-        for path in paths[-12:]:
-            with path.open("rb") as f:
-                f.seek(max(0, os.fstat(f.fileno()).st_size - 65536))
-                for line in f.read().decode(errors="replace").splitlines():
-                    if path.name.lower().startswith("error") or ERROR.search(line):
-                        lines.append(f"{path.name}  {line[:400]}")
+        paths = [(p, p.stat()) for p in folder.absolute().glob("*.log")]
+        paths.sort(key=lambda item: item[1].st_mtime_ns)
+        for path, st in paths[-12:]:
+            lines.extend(_error_tail(path, st.st_ino, st.st_mtime_ns,
+                                     st.st_ctime_ns, st.st_size))
     except OSError:
         return ["Nepavyko perskaityti AMXX žurnalų"]
     return lines[-30:]
@@ -91,3 +99,54 @@ class Monitor:
         return dict(now=now, active=active, uptime=uptime, cpu=self.cpu if active else None,
                     ram=self.ram if active else None, fps=fps, history=history,
                     players=self.players if active else None, warnings=warnings, errors=errors())
+
+
+class RustMonitor:
+    """Optional local worker. Keep disk writes off the HTTP server thread."""
+    def __init__(self, binary=Path("monitor/target/release/cs16-monitor"),
+                 folder=Path(".run/monitor")):
+        import subprocess
+        import threading
+        self.latest = None
+        self.last = None
+        self.child = subprocess.Popen([binary, folder], stdin=subprocess.PIPE,
+                                      stdout=subprocess.PIPE, bufsize=0)
+        os.set_blocking(self.child.stdin.fileno(), False)
+        threading.Thread(target=self._read, daemon=True).start()
+
+    def _read(self):
+        import json
+        with self.child.stdout as stream:
+            for line in stream:
+                self.latest = json.loads(line)
+
+    def send(self, monitor):
+        if self.child.poll() is not None:
+            raise BrokenPipeError("cs16-monitor")
+        if monitor.cpu is None or monitor.ram is None:
+            return
+        point = monitor.history[-1] if monitor.history else None
+        stamp = int(time.time())
+        if point and monitor.frame and point[0] == monitor.frame[0]:
+            key, fps = point
+        else:
+            key, fps = stamp // 3, -1
+        if key == self.last:
+            return
+        line = f"{stamp} {monitor.cpu} {monitor.ram} {fps}\n".encode()
+        if self.child.stdin.write(line) == len(line):
+            self.last = key
+
+    def summary(self):
+        result = self.latest
+        if result and self.child.poll() is None and abs(time.time()-result['stamp']) < 10:
+            return result
+
+    def close(self):
+        import subprocess
+        self.child.stdin.close()
+        try:
+            self.child.wait(timeout=1)
+        except subprocess.TimeoutExpired:
+            self.child.kill()
+            self.child.wait()

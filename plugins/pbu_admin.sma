@@ -6,7 +6,7 @@
 
 new bool:muted[33], messages[16][192], counter
 public plugin_init() {
-    register_plugin("PBU Admin", "1.1", "PBU")
+    register_plugin("PBU Admin", "1.2", "PBU")
     register_srvcmd("pbu_action","action")
     register_clcmd("say","chat")
     register_clcmd("say_team","chat")
@@ -64,17 +64,22 @@ public action() {
         break
     }
 }
+Trie:load_bans() {
+    new Trie:bans=TrieCreate(), b=fopen(BANS,"rt")
+    if (!b) return bans
+    new line[320], key[65], until[16], now=get_systime()
+    while (fgets(b,line,charsmax(line))) {
+        if (parse(line,key,64,until,15)==2 && str_to_num(until)>now)
+            TrieSetCell(bans,key,1)
+    }
+    fclose(b)
+    return bans
+}
+
 public snapshot() {
     new f=fopen(TMP,"wt")
     if(!f) return
-    new Trie:bans=TrieCreate(), b=fopen(BANS,"rt"), line[320],key[65],until[16]
-    if(b) {
-        while(fgets(b,line,charsmax(line))) {
-            if(parse(line,key,64,until,15)==2 && str_to_num(until)>get_systime())
-                TrieSetCell(bans,key,1)
-        }
-        fclose(b)
-    }
+    new Trie:bans=Invalid_Trie, key[65]
     new nick[32], auth[48], kind[8]
     for(new id=1;id<=MaxClients;id++) {
         if(!is_user_connected(id) || is_user_hltv(id)) continue
@@ -84,6 +89,8 @@ public snapshot() {
         copy(key,64,"-")
         copy(kind,7,"BOT")
         if(!is_user_bot(id)) {
+            // Reload once per snapshot with humans, even after a bot-only period.
+            if (bans==Invalid_Trie) bans=load_bans()
             get_user_authid(id,auth,charsmax(auth))
             copy(kind,7,"Steam")
             if(contain(auth,"STEAM_")!=0 || contain(auth,":")==-1) {
@@ -98,7 +105,7 @@ public snapshot() {
         }
         fprintf(f,"P %d %d %d %s %s %s^n",get_user_userid(id),get_user_team(id),muted[id],kind,key,nick)
     }
-    TrieDestroy(bans)
+    if (bans!=Invalid_Trie) TrieDestroy(bans)
     for(new i=max(0,counter-16);i<counter;i++) fprintf(f,"C %s^n",messages[i%16])
     fclose(f)
     rename_file(TMP,DATA,1)
