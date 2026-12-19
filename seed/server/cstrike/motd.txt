@@ -1,31 +1,30 @@
-<!DOCTYPE HTML>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>Cstrike MOTD</title>
-<style type="text/css">
-       body {
-            background: #000;
-            margin: 8px;
-            color: #FFB000;
-            font: normal 16px/20px Verdana, Tahoma, sans-serif;
-        }
-
-        a {
-            color: #FFF;
-            text-decoration: underline;
-        }
-
-        a:hover {
-            color: #EEE;
-            text-decoration: none;
-        }
-</style>
-</head>
-<body>
-You are playing Counter-Strike v1.6<br>
-Visit the official CS web site @<br>
-www.counter-strike.net<br>
-<a href="http://www.counter-strike.net">Visit Counter-Strike.net</a>
-</body>
-</html>
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Palangos Butu Ukis</title></head>
+<body bgcolor="#090d11" text="#dce4e9" link="#ffb000" vlink="#ffb000" alink="#ffe08a">
+<center>
+<table width="94%" cellpadding="13" cellspacing="0" border="1" bordercolor="#674814" bgcolor="#141a20">
+<tr><td align="center">
+<font face="Verdana,Arial" color="#ffb000" size="5"><b>PALANGOS BUTU UKIS</b></font><br>
+<font face="Arial" color="#9aa8b3" size="2">COUNTER-STRIKE 1.6 &nbsp; | &nbsp; SVEIKI ATVYKE!</font>
+</td></tr>
+<tr><td>
+<font face="Arial" color="#ffcf63" size="4"><b>Zaidejo vadovas</b></font><br><br>
+<b>Smagaus zaidimo! </b>Pasirink komanda, susirask varzova ir gerbk kitus zaidejus.
+<hr color="#35414a">
+<table width="100%" cellpadding="7" cellspacing="4" border="0">
+<tr><td width="50%" bgcolor="#202a32"><font color="#ffb000"><b>GREITOS KOMANDOS</b></font><br>
+/rtv &nbsp; Zemetapio balsavimas<br>
+/nextmap &nbsp; Kitas zemelapis<br>
+/rank &nbsp; Tavo reitingas<br>
+/top15 &nbsp; Geriausi zaidejai
+</td><td width="50%" bgcolor="#202a32"><font color="#ffb000"><b>ZAIDIMO PATARIMAI</b></font><br>
+Naudok komandos pokalbi ir dirbk kartu.<br>
+Pranes apie zaidejus per admina.<br>
+Zaide saziningai ir be izeidinejimu.
+</td></tr></table>
+<hr color="#35414a">
+<center><font color="#aebbc4" size="2">Parasyk <b>/help</b> pokalbyje komandu sarasui.<br>
+Gero zaidimo Palangos Butu Ukio serveryje!</font></center>
+</td></tr></table>
+</center>
+</body></html>

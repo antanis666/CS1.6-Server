@@ -23,7 +23,7 @@ BOT_KEYS = {'yb_quota_mode':('fill','normal'),'yb_quota':tuple(map(str,range(17)
 
 WEAPONS = ('glock18 usp deagle mp5navy famas ak47 m4a1 awp knife p228 elite fiveseven '
            'm3 xm1014 mac10 tmp ump45 p90 galil aug sg552 scout g3sg1 sg550 m249').split()
-DEFAULT_LEVELS = WEAPONS[:9]
+DEFAULT_LEVELS = 'glock18 usp p228 deagle elite fiveseven m3 xm1014 mac10 tmp mp5navy ump45 p90 galil famas ak47 m4a1 sg552 aug scout sg550 awp g3sg1 m249 knife'.split()
 BOTH = 'dm gg'
 FIELDS = {}
 
@@ -36,7 +36,7 @@ def field(key, label, lo=0, hi=1, default=None, options=None, modes=BOTH, step=1
 
 
 group = 'GunGame · lygiai ir pergalė'
-field('kills','Nukovimų vienam lygiui',1,20,1,modes='gg')
+field('kills','Nukovimų vienam lygiui',1,20,3,modes='gg')
 field('nextmap','Po pergalės',default=1,options=['Kartoti šį žemėlapį','Kitas profilio žemėlapis'],modes='gg')
 field('win_delay','Pauzė po pergalės (s)',1,60,5,modes='gg')
 field('restart_delay','Raundo perkrovimo delsa kartojant (s)',1,60,1,modes='gg')
@@ -47,17 +47,18 @@ field('level_sound','Lygio pakėlimo garsas',0,3,1,
 field('level_hud','Rodyti lygį ir progresą',default=1,modes='gg')
 field('count_bots','Įskaityti nukautus botus',default=1,modes='gg')
 field('headshots','Šaunamaisiais ginklais įskaityti tik į galvą',default=0,modes='gg')
-field('any_weapon','Įskaityti ir kitą ginklą (išskyrus peilio lygį)',default=0,modes='gg')
+field('any_weapon','Įskaityti ir kitą ginklą (išskyrus peilio lygį)',default=1,modes='gg')
 group = 'Deathmatch · komandos'
 for team, index in [('T',5),('CT',6)]:
     field(team.lower()+'_gun',team+' ginklas',0,len(WEAPONS)-1,index,WEAPONS,'dm')
-    field(team.lower()+'_pistol',team+' papildomas pistoletas',0,6,0,
+    field(team.lower()+'_pistol',team+' papildomas pistoletas',0,6,5 if team=='T' else 6,
           ['Nėra','glock18','usp','deagle','p228','elite','fiveseven'],'dm')
+field('dm_random_gun','Atsitiktinis ginklas kiekvieną atgimimą',default=1,modes='dm')
 group = 'Atgimimas ir apsauga'
 field('respawn','Atgimimo delsa (s)',1,30,2)
-field('immunity','Apsauga (s) · 0 išjungia',0,30,2)
-field('mp_respawn_immunity_effects','Rodyti apsaugos efektą')
-field('mp_respawn_immunity_force_unset','Kada nuimti apsaugą',0,2,None,
+field('immunity','Apsauga (s) · 0 išjungia',0,30,3)
+field('mp_respawn_immunity_effects','Rodyti apsaugos efektą',default=1)
+field('mp_respawn_immunity_force_unset','Kada nuimti apsaugą',0,2,0,
       ['Tik pasibaigus laikui','Judant arba puolant','Tik puolant'])
 field('dm_random','Atsitiktinis atgimimas',default=1,modes='dm')
 field('dm_distance','Mažiausias atstumas nuo priešo',0,2000,600,modes='dm')
@@ -66,17 +67,17 @@ field('dm_death_distance','Atstumas nuo paskutinės žūties vietos',0,2000,250,
 field('mp_dying_time','Delsa iki stebėjimo (s)',0,30,step=.1)
 field('mp_roundrespawn_time','Prisijungimo langas raunde (s)',0,600)
 field('health','Pradinė gyvybė (HP)',1,255,100)
-field('heal','HP už nukovimą · iki pradinės gyvybės',0,255,0)
-field('mp_free_armor','Šarvai',0,2,None,['Be šarvų','Liemenė','Liemenė ir šalmas'])
+field('heal','HP už nukovimą · iki pradinės gyvybės',0,255,10)
+field('mp_free_armor','Šarvai',0,2,2,['Be šarvų','Liemenė','Liemenė ir šalmas'])
 group = 'Ginklai ir šoviniai'
 field('ammo','Atsarginiai šoviniai',0,250,90)
 field('awp_ammo','AWP atsarginiai šoviniai',0,250,30)
 field('equip_ms','Ginklo suteikimo delsa (ms)',100,2000,150)
-field('mp_infinite_ammo','Neriboti šoviniai',0,2,None,['Išjungta','Nesibaigianti apkaba','Neribotos atsargos'])
+field('mp_infinite_ammo','Neriboti šoviniai',0,2,2,['Išjungta','Nesibaigianti apkaba','Neribotos atsargos'])
 field('mp_infinite_grenades','Neribotos granatos')
 field('grenade','Suteikti HE granatą',default=0)
 field('flash','Šviesos granatų skaičius',0,2,0)
-field('smoke','Suteikti dūminę granatą',default=0)
+field('smoke','Suteikti dūminę granatą',default=1)
 field('drop','Leisti išmesti ginklą',default=0)
 field('pickup','Leisti paimti numestus ginklus',default=0)
 field('mp_weapons_allow_map_placed','Leisti žemėlapio ginklus',default=0)
@@ -140,15 +141,26 @@ def rule_schema(code):
     return {k:v for k,v in FIELDS.items() if code in v['modes'].split()}
 
 
+def default_rules(code):
+    rules = {k:v['default'] for k,v in rule_schema(code).items()}
+    if code=='gg':
+        rules['levels'] = DEFAULT_LEVELS.copy()
+        rules['mp_respawn_immunity_force_unset'] = 0
+    else:
+        rules.update(t_gun=5,t_pistol=5,ct_gun=6,ct_pistol=6,
+                     mp_respawn_immunity_force_unset=2,dm_random_gun=1,
+                     grenade=1,flash=1,sv_alltalk=1)
+
+    return rules
+
+
 def profile_rules(code, values=None):
     if code not in ('gg','dm'):
         raise ValueError('Nežinomas profilis')
     schema = rule_schema(code)
     path = CFG / f'pbu_{code}.ini'
     legacy = ['immunity','respawn'] + (['kills'] if code=='gg' else [])
-    rules = {k:v['default'] for k,v in schema.items()}
-    if code=='gg':
-        rules['levels'] = DEFAULT_LEVELS.copy()
+    rules = default_rules(code)
 
     def valid(k,n):
         f = schema[k]
@@ -337,7 +349,7 @@ def snapshot(active,maps):
     for player in players:
         player.pop('key')
     return dict(players=players,chat=chat,active=active,profile=mode(),
-                fields=FIELDS,weapons=WEAPONS,defaultLevels=DEFAULT_LEVELS,
+                defaults={k:default_rules(k) for k in ('dm','gg')},fields=FIELDS,weapons=WEAPONS,defaultLevels=DEFAULT_LEVELS,
                 installed=maps,cycles={k:cycle(k,maps) for k in PROFILES},rules={k:profile_rules(k) for k in ('dm','gg')},plugins=plugin_list(),
                 bans=[dict(id=k,**v) for k,v in bans().items()],bots=bots(),
                 language='lt' if CHAT.read_bytes()==Path('config/lt_chat.cfg').read_bytes() else 'en',

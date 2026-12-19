@@ -39,7 +39,7 @@ class ManagementTest(unittest.TestCase):
         old = self.op('read')['rules']
         self.assertEqual(old['gg']['nextmap'],1)
         self.assertEqual(old['gg']['levels'],m.DEFAULT_LEVELS)
-        self.assertEqual(old['gg']['kills'],1)
+        self.assertEqual(old['gg']['kills'],3)
         (m.CFG/'pbu_gg.ini').write_text('0 5 4\n')
         gg = dict(old['gg'],immunity=0,respawn=5,kills=4)
         self.assertEqual(self.op('read')['rules']['gg'],gg)

@@ -71,6 +71,8 @@ update-modes)
   for f in config/pbu_*.txt; do
     [[ -e "$game/${f##*/}" ]] || install -m644 "$f" "$game/"
   done
+  [[ -e "$amx/configs/pbu_gg.ini" ]] || install -m644 "seed/$amx/configs/pbu_gg.ini" "$amx/configs/pbu_gg.ini"
+  [[ -e "$amx/configs/pbu_dm.ini" ]] || install -m644 "seed/$amx/configs/pbu_dm.ini" "$amx/configs/pbu_dm.ini"
   mkdir -p backups
   for f in "seed/$amx"/configs/dm_spawns/*.ini; do
     dest="$amx/configs/dm_spawns/${f##*/}"
@@ -84,7 +86,7 @@ update-modes)
     mv -f "$tmp" "$amx/$f"
   done
   python3 -c 'import panel; panel.sync_maps()'
-  echo "PBU Modes 1.6 + RTV 1.1 · kopija $saved";;
+  echo "PBU Modes 1.7 + RTV 1.1 · kopija $saved";;
 admin) shift; exec python3 csadmin.py "$@";;
 web) exec python3 panel.py;;
 start|stop|cmd|sv_lan) exec python3 panel.py "$@";;

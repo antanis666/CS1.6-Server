@@ -115,7 +115,7 @@ pagal README.md per compose.monitor.yaml, jei pateiktas jo vykdomasis failas.
 
 Paleisk `docker compose exec -T panel ./cs start` be žemėlapio argumento,
 kad būtų naudojamas aktyvaus profilio pirmas žemėlapis. Per bandomąją sesiją
-patikrink „PBU Modes 1.6“, „PBU Rock the Vote 1.1“ ir „PBU Admin 1.2“.
+patikrink „PBU Modes 1.7“, „PBU Rock the Vote 1.1“ ir „PBU Admin 1.2“.
 GunGame turi 39 žemėlapius, lygio HUD, garsą ir po pergalės pagal nutylėjimą
 keičia žemėlapį. Atsitiktinis atgimimas taikomas tik DM. RTV sąraše turi būti
 tik profilio žemėlapiai, išskyrus dabartinį. Testuodamas nekeisk profilio
@@ -171,3 +171,23 @@ nepavyksta, patikrink `docker context show` ir Docker tarnybos žurnalą.
 Nekeisk viso kompiuterio DNS ir neperkrauk veikiančių konteinerių aklai.
 Pirmą kartą kuriant panelę reikia ir Debian paketų šaltinių. Paruošto
 autonominio archyvo paleidimui šie atsisiuntimai nereikalingi.
+
+## Panelės atnaujinimas su PBU Modes 1.7
+
+NAS kompiuteryje išsaugok ankstesnio panelės atvaizdo ID ir server/cstrike kopiją.
+Įkelk panel.tar su docker load -i panel.tar. Per pertrauką sustabdęs žaidimą,
+iš naujo atvaizdo ištrauk failus į atskirą katalogą.
+
+```bash
+id=$(docker create cs16-pbu-panel:local)
+docker cp "$id:/app/update" ./pbu-1.7
+docker rm "$id"
+```
+
+Iš pbu-1.7/cstrike į server/cstrike perkelk pbu_modes.amxx ir jo .sma
+išlaikydamas katalogus. Palygink motd.txt ir abiejų profilių INI, išsaugok
+vietinius pakeitimus. Esamame pbu_dm.ini įrašyk dm_random_gun 1 atsitiktiniam
+ginklui arba 0 komandos ginklui. Perkurk panelę su esamais Compose nustatymais
+ir --no-build. Jei naudojamas cs16-admin-proxy, perkrauk jį po panelės
+perkūrimo ir atnaujink jo vietinius admin.js bei style.css iš /app.
+Paleidęs žaidimą patikrink amxx plugins ir panelės prieigą.

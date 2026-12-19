@@ -7,7 +7,8 @@
 
 #define PROFILE "addons/amxmodx/configs/pbu_mode.ini"
 enum { CLASSIC, SMALL, AWP, DM, GG, PRIVATE }
-new immunity=2, respawn=2, requiredKills=1, progress[33]
+new immunity=3, respawn=2, requiredKills=3, progress[33]
+new dmGun[33]
 new const cycles[][]={"pbu_classic.txt","pbu_small.txt","pbu_awp.txt","pbu_dm.txt","pbu_gg.txt","pbu_private.txt"}
 new mode, stage[33], bool:finished
 new topHud, centerHud
@@ -130,6 +131,7 @@ new const options[][]={
     "dm_distance",
     "dm_hidden",
     "dm_death_distance",
+    "dm_random_gun",
 }
 enum { OPT_NEXTMAP,
     OPT_WIN_DELAY,
@@ -158,11 +160,12 @@ enum { OPT_NEXTMAP,
     OPT_DM_RANDOM,
     OPT_DM_DISTANCE,
     OPT_DM_HIDDEN,
-    OPT_DM_DEATH_DISTANCE }
-new opts[]={1, 5, 1, 0, 0, 1, 1, 0, 0, 5, 0, 6, 0, 100, 0, 90, 30, 150, 0, 0, 0, 0, 0, 1, 1, 600, 1, 250}
-new const low[]={0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-new const high[]={1, 60, 60, 1, 1, 1, 1, 1, 1, 24, 6, 24, 6, 255, 255, 250, 250, 2000, 1, 2, 1, 1, 1, 3, 1, 2000, 1, 2000}
-new levels[32]={0,1,2,3,4,5,6,7,8}, levelCount=9
+    OPT_DM_DEATH_DISTANCE,
+    OPT_DM_RANDOM_GUN }
+new opts[]={1, 5, 1, 0, 0, 1, 1, 0, 1, 5, 5, 6, 6, 100, 10, 90, 30, 150, 0, 0, 1, 0, 0, 1, 1, 600, 1, 250, 1}
+new const low[]={0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+new const high[]={1, 60, 60, 1, 1, 1, 1, 1, 1, 24, 6, 24, 6, 255, 255, 250, 250, 2000, 1, 2, 1, 1, 1, 3, 1, 2000, 1, 2000, 1}
+new levels[32]={0,1,9,2,10,11,12,13,14,15,3,16,17,18,4,5,6,20,19,21,23,7,22,24,8}, levelCount=25
 
 new Array:dmPoints
 new Float:lastDeath[33][3], bool:hasDeath[33]
@@ -240,7 +243,7 @@ dm_spawn(id) {
 }
 
 public plugin_init() {
-    register_plugin("PBU Modes","1.6","PBU")
+    register_plugin("PBU Modes","1.7","PBU")
     new file=fopen(PROFILE,"rt"),name[32]
     if(file) {
         fgets(file,name,charsmax(name))
@@ -348,10 +351,15 @@ public client_disconnected(id) {
     remove_task(100+id)
     stage[id]=0
     progress[id]=0
+    dmGun[id]=-1
 }
 public spawned(id) {
     if(!is_user_alive(id)) return
-    if(mode==DM && opts[OPT_DM_RANDOM]) dm_spawn(id)
+    if(mode==DM) {
+        dmGun[id]=opts[OPT_DM_RANDOM_GUN] ? random_num(0,23) : -1
+        if(dmGun[id]>=8) dmGun[id]++
+        if(opts[OPT_DM_RANDOM]) dm_spawn(id)
+    }
     if(mode!=AWP) set_user_health(id,opts[OPT_HEALTH])
     schedule(id)
 }
@@ -362,6 +370,7 @@ schedule(id) {
 weapon_index(id) {
     if(mode==GG) return levels[stage[id]]
     if(mode==AWP) return 7
+    if(mode==DM && opts[OPT_DM_RANDOM_GUN] && dmGun[id]>=0) return dmGun[id]
     return get_user_team(id)==1 ? opts[OPT_T_GUN] : opts[OPT_CT_GUN]
 }
 secondary(id) {
@@ -411,13 +420,27 @@ show_progress(id) {
 }
 
 public update_standings() {
-    new ids[32], count, active, score[33]
+    new ids[32], count, active, score[33], topIds[3], bool:selected[33]
+    arrayset(topIds,0,sizeof topIds)
     get_players(ids,count,"h")
     for(new i; i<count; i++) {
         new id=ids[i], team=get_user_team(id)
         if(team!=1 && team!=2) continue
         ids[active++]=id
         score[id]=stage[id]*requiredKills+progress[id]
+    }
+    for(new slot; slot<3 && slot<active; slot++) {
+        new best=-1, bestId
+        for(new j; j<active; j++) {
+            new candidate=ids[j]
+            if(!selected[candidate] && score[candidate]>best) {
+                best=score[candidate]
+                bestId=candidate
+            }
+        }
+        if(!bestId) break
+        selected[bestId]=true
+        topIds[slot]=bestId
     }
     for(new i; i<active; i++) {
         new id=ids[i]
@@ -426,8 +449,15 @@ public update_standings() {
         for(new j; j<active; j++) {
             if(score[ids[j]]>score[id]) rank++
         }
+        new top[128], entry[48], nick[32]
+        for(new slot; slot<3 && topIds[slot]; slot++) {
+            get_user_name(topIds[slot],nick,charsmax(nick))
+            if(strlen(nick)>14) nick[14]=0
+            formatex(entry,charsmax(entry),"%s%d. %s (L%d)",slot?"  ":"",slot+1,nick,stage[topIds[slot]]+1)
+            add(top,charsmax(top),entry)
+        }
         set_hudmessage(220,240,255,-1.0,0.05,0,0.0,1.1,0.0,0.0)
-        ShowSyncHudMsg(id,topHud,"GunGame %d/%d - %s [%d/%d]^nVieta %d/%d",stage[id]+1,levelCount,guns[gun][7],progress[id],requiredKills,rank,active)
+        ShowSyncHudMsg(id,topHud,"GunGame %d/%d - %s [%d/%d]^nTOP 3: %s^nTavo vieta: %d/%d",stage[id]+1,levelCount,guns[gun][7],progress[id],requiredKills,top,rank,active)
     }
 }
 public death() {

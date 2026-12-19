@@ -57,3 +57,8 @@ downloads/**
 !server/cstrike/gfx/env/trainyard??.tga
 !server/cstrike/gfx/env/tropical??.tga
 !AGENTS.md
+!seed/server/cstrike/motd.txt
+!seed/server/cstrike/addons/amxmodx/configs/pbu_dm.ini
+!seed/server/cstrike/addons/amxmodx/configs/pbu_gg.ini
+!seed/server/cstrike/addons/amxmodx/plugins/pbu_modes.amxx
+!seed/server/cstrike/addons/amxmodx/scripting/pbu_modes.sma

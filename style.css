@@ -91,23 +91,53 @@ dialog::backdrop{background:#050a0dc9}
 .login button{padding:14px}
 .login [role=alert]{color:#ff9883;margin:0}
 @media(max-width:600px){header{flex-wrap:wrap;height:auto;padding:14px 0;gap:9px}#profiles{grid-template-columns:1fr}}
-#cycleDialog{width:min(96vw,540px);padding:0}
-#cycleForm{display:grid;gap:12px;padding:20px;max-height:90dvh;grid-template-rows:auto auto auto minmax(80px,1fr) auto auto auto}
+/* Keep the map picker inside the dialog instead of letting the list overflow it. */
+#cycleDialog{
+  width:min(620px,calc(100vw - 24px));
+  max-width:none;
+  height:min(760px,calc(100dvh - 24px));
+  max-height:calc(100dvh - 24px);
+  padding:0;
+  overflow:hidden;
+}
+#cycleForm{
+  display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
+  gap:10px;
+  height:100%;
+  min-height:0;
+  padding:16px;
+  overflow:hidden;
+  border-radius:12px;
+}
 #cycleForm h1,#cycleForm p{margin:0}
-#cycleForm select{margin:5px 0 0}
-#cycleFilter{border:1px solid #556469;border-radius:6px;padding:10px}
-#cycleList{overflow:auto;background:#101518;border-radius:6px}
-#cycleList label:not([hidden]){display:flex;align-items:center;gap:10px;padding:8px;cursor:pointer}
-#cycleList input{flex:none;accent-color:#c1fa63;width:17px;height:17px}
+#cycleForm>label{display:grid;grid-template-columns:1fr minmax(150px,40%);align-items:center;gap:12px}
+#cycleForm select{margin:0;min-width:0}
+#cycleFilter{width:100%;border:1px solid #556469;border-radius:6px;padding:10px}
+#cycleList{
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-gutter:stable;
+  background:#101518;
+  border:1px solid #29353b;
+  border-radius:6px;
+}
+#cycleList label:not([hidden]){display:flex;align-items:center;gap:10px;padding:9px 10px;cursor:pointer}
+#cycleList input{flex:none;accent-color:#c1fa63;width:18px;height:18px}
 #cycleList label:hover{background:#364044}
-#cycleCount{color:#c1fa63}
-#cycleCancel{background:none;color:inherit}
-#rulesDialog{width:min(760px,96vw);max-width:96vw;padding:0;max-height:94dvh}
-#rulesForm{padding:0;gap:0;grid-template-rows:auto minmax(0,1fr) auto;height:min(860px,92dvh)}
-.ruleHead,.ruleFoot{display:flex;align-items:center;gap:10px;padding:16px 20px;flex-wrap:wrap}
+#cycleCount{color:#c1fa63;font-size:13px}
+#cycleForm>p{font-size:12px;line-height:1.4}
+#cycleForm>div:last-child{display:flex;gap:8px;align-items:center}
+#cycleForm button{margin:0}
+#cycleCancel{background:transparent;color:inherit}
+#rulesDialog{width:min(760px,96vw);max-width:96vw;padding:0;max-height:94dvh;overflow:hidden}
+#rulesForm{display:flex;flex-direction:column;padding:0;gap:0;height:min(860px,92dvh);max-height:92dvh;overflow:hidden}
+.ruleHead,.ruleFoot{display:flex;align-items:center;gap:10px;padding:16px 20px;flex-wrap:wrap;flex:0 0 auto}
+.ruleFoot{background:#20292e;border-top:1px solid #374449;position:relative;z-index:2}
 #ruleCount{font:14px monospace;margin-left:auto}
 #rulesForm #rulesSearch{flex-basis:100%}
-#ruleScroll{overflow:auto;padding:0 20px 20px;background:#131a1e;overscroll-behavior:contain}
+#ruleScroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 20px 20px;background:#131a1e;overscroll-behavior:contain}
 #ruleScroll details{border-bottom:1px solid #39464d;margin:0}
 #ruleScroll summary{cursor:pointer;padding:15px 0;color:#c1fa63;font-weight:650}
 #rulesForm label:not([hidden]){display:grid;grid-template-columns:1fr minmax(145px,40%);align-items:center;padding:9px 0}
@@ -122,3 +152,51 @@ dialog::backdrop{background:#050a0dc9}
 #rulesHelp:empty{display:none}
 #resetRules{margin-right:auto}
 @media(max-width:550px){#rulesForm label:not([hidden]){grid-template-columns:1fr}.ruleHead,.ruleFoot{padding:10px;gap:6px}#rulesForm .ruleFoot button{font-size:13px;padding:8px}#ruleScroll{padding:0 12px 10px}}
+
+
+/* Administration layout and dialogs on phones */
+@media(max-width:600px){
+  body{padding:0 12px}
+  header{height:auto;min-height:60px;padding:10px 0}
+  header small{display:none}
+  nav{position:sticky;top:0;z-index:5;overflow-x:auto;flex-wrap:nowrap;gap:6px;padding:6px 0;background:#101518}
+  nav button{flex:0 0 auto;width:auto;white-space:nowrap;padding:9px 11px;font-size:13px}
+  .toolbar{align-items:flex-start;gap:6px}
+  .toolbar h1{font-size:21px}
+  #profiles{grid-template-columns:1fr;gap:8px}
+  #profiles>div{min-width:0}
+  #adminGrid{grid-template-columns:minmax(0,1fr);gap:14px}
+  #adminGrid>div{min-width:0}
+  #adminGrid label{align-items:flex-start}
+  #adminGrid select{max-width:58%;white-space:normal}
+  #roster>div,#banList>div,#extensions>div{align-items:center}
+  #feedback{z-index:6}
+  #cycleDialog,#rulesDialog,#privateDialog{
+    width:calc(100vw - 16px);
+    max-width:none;
+    max-height:calc(100dvh - 16px);
+    margin:auto;
+    border-radius:12px;
+  }
+  #cycleDialog{height:calc(100dvh - 16px)}
+  #cycleForm{padding:12px;gap:8px}
+  #cycleForm>label{grid-template-columns:1fr}
+  #cycleForm>p{font-size:11px}
+  #cycleForm>div:last-child{position:sticky;bottom:0;padding:6px 0;background:#20292e}
+  #cycleForm>div:last-child button{flex:1}
+  #rulesForm{height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}
+  .ruleHead,.ruleFoot{padding:10px}
+  #ruleScroll{padding:0 12px 12px}
+  #rulesForm label:not([hidden]){grid-template-columns:minmax(0,1fr) minmax(120px,42%);gap:8px}
+  #rulesForm .ruleFoot button{font-size:12px;padding:8px}
+  #resetRules{margin-right:0}
+  #levelRows>div{grid-template-columns:22px minmax(0,1fr) repeat(3,34px);gap:4px}
+}
+@media(max-width:380px){
+  body{padding:0 8px}
+  #cycleForm{padding:9px}
+  #rulesForm label:not([hidden]){grid-template-columns:1fr}
+  .ruleFoot{gap:5px}
+  #rulesForm .ruleFoot button{font-size:11px;padding:7px 5px}
+  #levelRows>div{grid-template-columns:18px minmax(0,1fr) repeat(3,30px)}
+}

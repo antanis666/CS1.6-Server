@@ -277,7 +277,7 @@ function openRules(key,rules){
 $('#rulesSearch').oninput=filterRules
 $('#levelAdd').onclick=()=>{weaponOrder.push('knife');drawLevels()}
 $('#resetRules').onclick=()=>{
-  if(confirm('Atkurti numatytus šio profilio nustatymus? Pokyčiai bus įrašyti tik išsaugojus.'))editFields({})
+  if(confirm('Atkurti numatytus šio profilio nustatymus? Pokyčiai bus įrašyti tik išsaugojus.'))editFields(adminState.defaults[editedProfile])
 }
 $('#cancelRules').onclick=()=>$('#rulesDialog').close()
 $('#rulesForm').onsubmit=async e=>{
